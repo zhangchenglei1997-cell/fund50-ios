@@ -78,7 +78,7 @@ class WebViewController: UIViewController, WKNavigationDelegate, WKURLSchemeHand
         case "css": mime = "text/css"
         default: mime = "application/octet-stream"
         }
-        guard let resp = URLResponse(url: url, mimeType: mime, expectedContentLength: data.count, textEncodingName: "utf-8") else {
+        let resp = URLResponse(url: url, mimeType: mime, expectedContentLength: data.count, textEncodingName: "utf-8"); if false {
             urlSchemeTask.didFailWithError(NSError(domain: scheme, code: 500, userInfo: nil))
             return
         }
