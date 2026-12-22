@@ -6489,6 +6489,1081 @@ body.p17-motion .p14-item.is-active svg {
     color: var(--p22-muted);
   }
 }
+
+/* ===== p23_ai_judge ===== */
+/* ==========================================================================
+ * p23_ai_judge · AI 独立研判（接入 OpenAI 兼容大模型 API）
+ * 风格与 p17 苹果设计系统一致：白卡片、胶囊按钮、毛玻璃弹层、轻量动效。
+ * 所有选择器以 p23 前缀命名，避免与既有模块冲突。
+ * ========================================================================== */
+
+#p23Ai{
+  --p23-ink:#1d1d1f;
+  --p23-ink2:#3a3a3c;
+  --p23-muted:#86868b;
+  --p23-line:rgba(60,60,67,.12);
+  --p23-line2:rgba(60,60,67,.08);
+  --p23-blue:#0071e3;
+  --p23-blue2:#0a84ff;
+  --p23-indigo:#5e5ce6;
+  --p23-green:#1a9b4b;
+  --p23-red:#ff3b30;
+  --p23-gold:#ff9f0a;
+  --p23-ease:cubic-bezier(.22,.82,.28,1);
+  --p23-spring:cubic-bezier(.34,1.3,.5,1);
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(520px 260px at 100% -10%,rgba(10,132,255,.09),rgba(10,132,255,0) 70%),
+    radial-gradient(420px 220px at -10% 110%,rgba(94,92,230,.08),rgba(94,92,230,0) 72%),
+    #fff;
+}
+
+/* ===== Hero 快捷入口胶囊 ===== */
+.p23-hero-jump{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:34px;
+  padding:6px 14px;
+  border:1px solid rgba(0,113,227,.18);
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(10,132,255,.10),rgba(94,92,230,.10));
+  color:#0b63c9;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:0 1px 2px rgba(0,0,0,.025),0 6px 18px rgba(0,113,227,.08);
+  transition:transform .18s var(--p23-ease),background .18s var(--p23-ease),box-shadow .18s var(--p23-ease);
+}
+.p23-hero-jump svg{ width:14px; height:14px; flex:none; }
+.p23-hero-jump:hover{ background:linear-gradient(135deg,rgba(10,132,255,.16),rgba(94,92,230,.16)); box-shadow:0 6px 18px rgba(0,113,227,.15); }
+.p23-hero-jump:active{ transform:scale(.96); }
+
+/* ===== 卡片头部 ===== */
+.p23-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:18px;
+  flex-wrap:wrap;
+}
+.p23-head-main{ min-width:0; flex:1 1 420px; }
+.p23-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-bottom:8px;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:#0b63c9;
+}
+.p23-kicker .p23-spark{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:22px;
+  height:22px;
+  border-radius:8px;
+  background:linear-gradient(135deg,#0a84ff,#5e5ce6);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(10,132,255,.28);
+}
+.p23-kicker svg{ width:13px; height:13px; }
+.p23-head h2{
+  margin:0;
+  font-size:24px;
+  line-height:1.2;
+  font-weight:700;
+  letter-spacing:-.03em;
+  color:var(--p23-ink);
+}
+.p23-head p{
+  margin:7px 0 0;
+  max-width:660px;
+  font-size:13.5px;
+  line-height:1.55;
+  color:var(--p23-muted);
+}
+.p23-head-side{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding-top:2px;
+}
+.p23-state{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:34px;
+  max-width:280px;
+  padding:6px 12px;
+  border-radius:999px;
+  background:#f5f5f7;
+  border:1px solid var(--p23-line2);
+  font-size:12px;
+  font-weight:600;
+  color:var(--p23-ink2);
+  white-space:nowrap;
+}
+.p23-state i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  flex:none;
+  background:#b0b0b5;
+}
+.p23-state span{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.p23-state.is-on{ background:rgba(26,155,75,.08); border-color:rgba(26,155,75,.16); color:#147a3b; }
+.p23-state.is-on i{ background:var(--p23-green); box-shadow:0 0 0 3px rgba(26,155,75,.14); }
+.p23-state.is-busy{ background:rgba(0,113,227,.08); border-color:rgba(0,113,227,.16); color:#0b63c9; }
+.p23-state.is-busy i{ background:var(--p23-blue2); animation:p23-pulse 1.1s ease-in-out infinite; }
+
+/* ===== 通用按钮 ===== */
+.p23-ghost-btn,
+.p23-run-btn,
+.p23-stop-btn,
+.p23-text-btn,
+.p23-chip-btn,
+.p23-send-btn,
+.p23-eye{
+  font-family:inherit;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.p23-ghost-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:38px;
+  padding:8px 14px;
+  border:1px solid var(--p23-line);
+  border-radius:999px;
+  background:#fff;
+  color:var(--p23-ink);
+  font-size:13px;
+  font-weight:600;
+  line-height:1;
+  transition:transform .18s var(--p23-ease),background .18s var(--p23-ease),border-color .18s var(--p23-ease);
+}
+.p23-ghost-btn:hover{ background:#f5f5f7; border-color:rgba(60,60,67,.18); }
+.p23-ghost-btn:active{ transform:scale(.96); }
+.p23-ghost-btn:disabled{ opacity:.45; cursor:not-allowed; }
+.p23-ghost-btn svg{ width:15px; height:15px; flex:none; }
+
+.p23-run-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:46px;
+  padding:11px 22px;
+  border:0;
+  border-radius:999px;
+  background:linear-gradient(135deg,#0a84ff 0%,#0071e3 48%,#5e5ce6 100%);
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.01em;
+  line-height:1.1;
+  box-shadow:0 8px 22px rgba(0,113,227,.30),0 1px 0 rgba(255,255,255,.25) inset;
+  transition:transform .18s var(--p23-ease),box-shadow .18s var(--p23-ease),filter .18s var(--p23-ease);
+}
+.p23-run-btn:hover{ filter:brightness(1.04); box-shadow:0 10px 26px rgba(0,113,227,.36); }
+.p23-run-btn:active{ transform:scale(.97); }
+.p23-run-btn:disabled{ opacity:.55; cursor:not-allowed; transform:none; filter:none; }
+.p23-run-btn .p23-btn-ico{ font-size:16px; line-height:1; transform:translateY(-.5px); }
+.p23-run-btn.is-loading .p23-btn-ico{ display:inline-block; animation:p23-spin 1.2s linear infinite; }
+
+.p23-stop-btn{
+  min-height:44px;
+  padding:9px 16px;
+  border:1px solid rgba(255,59,48,.22);
+  border-radius:999px;
+  background:rgba(255,59,48,.07);
+  color:#d70015;
+  font-size:13px;
+  font-weight:600;
+  transition:transform .18s var(--p23-ease),background .18s var(--p23-ease);
+}
+.p23-stop-btn:hover{ background:rgba(255,59,48,.12); }
+.p23-stop-btn:active{ transform:scale(.96); }
+.p23-stop-btn[hidden]{ display:none !important; }
+
+.p23-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+.p23-hint{
+  font-size:12px;
+  color:var(--p23-muted);
+  line-height:1.4;
+}
+
+/* ===== 结果容器 ===== */
+.p23-result{ margin-top:18px; }
+.p23-result[aria-busy="true"]{ cursor:progress; }
+
+/* 空状态 */
+.p23-empty{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  padding:20px;
+  border-radius:22px;
+  background:#f5f5f7;
+  border:1px solid var(--p23-line2);
+}
+.p23-empty-ico{
+  width:44px;
+  height:44px;
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(10,132,255,.14),rgba(94,92,230,.14));
+  color:#0b63c9;
+}
+.p23-empty-ico svg{ width:22px; height:22px; }
+.p23-empty-body{ min-width:0; flex:1 1 auto; }
+.p23-empty-body b{
+  display:block;
+  font-size:15px;
+  font-weight:700;
+  color:var(--p23-ink);
+  letter-spacing:-.01em;
+}
+.p23-empty-body p{
+  margin:4px 0 0;
+  font-size:13px;
+  line-height:1.55;
+  color:var(--p23-muted);
+}
+.p23-empty-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px 16px;
+  margin:12px 0 0;
+  padding:0;
+  list-style:none;
+}
+.p23-empty-list li{
+  position:relative;
+  padding-left:16px;
+  font-size:12.5px;
+  line-height:1.5;
+  color:var(--p23-ink2);
+}
+.p23-empty-list li::before{
+  content:"";
+  position:absolute;
+  left:2px;
+  top:7px;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#0a84ff,#5e5ce6);
+}
+
+/* 加载状态 */
+.p23-loading{
+  padding:20px;
+  border-radius:22px;
+  background:linear-gradient(135deg,#f3f8ff,#f6f4ff);
+  border:1px solid rgba(10,132,255,.10);
+}
+.p23-thinking{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:14px;
+  font-weight:600;
+  color:#0b4ea8;
+  line-height:1.4;
+}
+.p23-thinking-dots{ display:inline-flex; gap:4px; flex:none; }
+.p23-thinking-dots i{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#0a84ff,#5e5ce6);
+  animation:p23-bounce 1.1s ease-in-out infinite;
+}
+.p23-thinking-dots i:nth-child(2){ animation-delay:.14s; }
+.p23-thinking-dots i:nth-child(3){ animation-delay:.28s; }
+.p23-skel{ margin-top:16px; display:grid; gap:10px; }
+.p23-skel i{
+  display:block;
+  height:14px;
+  border-radius:9px;
+  background:linear-gradient(90deg,rgba(10,132,255,.08) 20%,rgba(255,255,255,.75) 45%,rgba(10,132,255,.08) 70%);
+  background-size:220% 100%;
+  animation:p23-shimmer 1.35s linear infinite;
+}
+.p23-skel i:nth-child(1){ width:92%; }
+.p23-skel i:nth-child(2){ width:78%; }
+.p23-skel i:nth-child(3){ width:60%; }
+.p23-loading-note{
+  margin:12px 0 0;
+  font-size:12.5px;
+  line-height:1.5;
+  color:#5f6f85;
+}
+
+/* 错误状态 */
+.p23-error{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:16px 18px;
+  border-radius:18px;
+  background:rgba(255,59,48,.06);
+  border:1px solid rgba(255,59,48,.15);
+  color:#b3261e;
+}
+.p23-error svg{ width:19px; height:19px; flex:none; margin-top:1px; }
+.p23-error b{ display:block; font-size:14px; font-weight:700; }
+.p23-error p{ margin:3px 0 0; font-size:12.5px; line-height:1.6; color:#8f2b24; word-break:break-word; }
+.p23-error-actions{ margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+.p23-error-actions .p23-ghost-btn{ min-height:34px; padding:6px 12px; font-size:12px; }
+
+/* ===== 研判结果 ===== */
+.p23-loaded{ animation:p23-rise .42s var(--p23-spring) both; }
+.p23-verdict{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  padding:20px;
+  border-radius:24px;
+  background:
+    radial-gradient(320px 160px at 100% 0%,rgba(94,92,230,.12),rgba(94,92,230,0) 72%),
+    linear-gradient(135deg,#f4f9ff 0%,#f7f6ff 100%);
+  border:1px solid rgba(10,132,255,.10);
+}
+.p23-ring{
+  --p23-v:50;
+  --p23-tone:#0071e3;
+  width:98px;
+  height:98px;
+  flex:none;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:conic-gradient(var(--p23-tone) calc(var(--p23-v) * 1%),rgba(60,60,67,.10) 0);
+  box-shadow:0 8px 20px rgba(0,113,227,.12);
+  position:relative;
+}
+.p23-ring::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  box-shadow:0 0 0 1px rgba(255,255,255,.65) inset;
+  pointer-events:none;
+}
+.p23-ring-in{
+  width:78px;
+  height:78px;
+  border-radius:50%;
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.p23-ring-in b{
+  font-size:27px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:-.04em;
+  color:var(--p23-ink);
+  font-variant-numeric:tabular-nums;
+}
+.p23-ring-in span{
+  font-size:10px;
+  line-height:1.2;
+  color:var(--p23-muted);
+  font-weight:600;
+}
+.p23-verdict-main{ min-width:0; flex:1 1 auto; }
+.p23-tags{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.p23-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:26px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.2;
+  background:#eef2f7;
+  color:var(--p23-ink2);
+  white-space:nowrap;
+}
+.p23-tag.tone-good{ background:rgba(26,155,75,.11); color:#147a3b; }
+.p23-tag.tone-blue{ background:rgba(0,113,227,.10); color:#0b63c9; }
+.p23-tag.tone-warn{ background:rgba(255,159,10,.14); color:#a86500; }
+.p23-tag.tone-bad{ background:rgba(255,59,48,.10); color:#c9241b; }
+.p23-tag.tone-ghost{ background:rgba(255,255,255,.72); border:1px solid var(--p23-line2); color:var(--p23-muted); font-weight:600; }
+.p23-summary{
+  margin-top:10px;
+  font-size:18px;
+  line-height:1.42;
+  font-weight:700;
+  letter-spacing:-.02em;
+  color:var(--p23-ink);
+  word-break:break-word;
+}
+
+.p23-views{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px;
+}
+.p23-view{
+  padding:16px;
+  border-radius:18px;
+  background:#f5f5f7;
+  border:1px solid var(--p23-line2);
+  min-width:0;
+}
+.p23-view-h{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:6px;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.05em;
+  color:var(--p23-muted);
+}
+.p23-view-h::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--p23-blue2);
+}
+.p23-view.is-reason .p23-view-h::before{ background:var(--p23-indigo); }
+.p23-view p{
+  margin:0;
+  font-size:13.5px;
+  line-height:1.68;
+  color:var(--p23-ink2);
+  word-break:break-word;
+}
+
+.p23-block-h{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:18px 0 9px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.05em;
+  color:var(--p23-muted);
+}
+.p23-picks{ display:grid; gap:8px; }
+.p23-pick{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  padding:12px 14px;
+  border-radius:16px;
+  background:#fff;
+  border:1px solid var(--p23-line2);
+  box-shadow:0 1px 2px rgba(0,0,0,.02);
+}
+.p23-pick-no{
+  width:28px;
+  height:28px;
+  flex:none;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12.5px;
+  font-weight:800;
+  color:#fff;
+  background:linear-gradient(135deg,#0a84ff,#5e5ce6);
+  font-variant-numeric:tabular-nums;
+}
+.p23-pick:nth-child(2) .p23-pick-no{ background:linear-gradient(135deg,#64d2ff,#0a84ff); }
+.p23-pick:nth-child(3) .p23-pick-no{ background:linear-gradient(135deg,#bf5af2,#5e5ce6); }
+.p23-pick-main{ min-width:0; flex:1 1 auto; }
+.p23-pick-top{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.p23-pick-name{
+  font-size:13.5px;
+  font-weight:700;
+  line-height:1.35;
+  color:var(--p23-ink);
+  word-break:break-word;
+}
+.p23-pick-code{
+  font-size:11.5px;
+  color:var(--p23-muted);
+  font-variant-numeric:tabular-nums;
+}
+.p23-pick-verdict{
+  display:inline-flex;
+  align-items:center;
+  min-height:22px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.2;
+  background:#eef2f7;
+  color:var(--p23-ink2);
+}
+.p23-pick-verdict.v-good{ background:rgba(26,155,75,.11); color:#147a3b; }
+.p23-pick-verdict.v-mid{ background:rgba(0,113,227,.09); color:#0b63c9; }
+.p23-pick-verdict.v-bad{ background:rgba(255,59,48,.10); color:#c9241b; }
+.p23-pick-comment{
+  margin:5px 0 0;
+  font-size:12.5px;
+  line-height:1.6;
+  color:var(--p23-ink2);
+  word-break:break-word;
+}
+
+.p23-two{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px;
+}
+.p23-two-box{
+  padding:15px 16px;
+  border-radius:18px;
+  background:#f5f5f7;
+  border:1px solid var(--p23-line2);
+  min-width:0;
+}
+.p23-two-box h4{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0 0 7px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.05em;
+  color:var(--p23-muted);
+}
+.p23-two-box h4::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--p23-gold);
+}
+.p23-two-box.is-actions h4::before{ background:var(--p23-green); }
+.p23-two-box ul{
+  margin:0;
+  padding:0;
+  list-style:none;
+  display:grid;
+  gap:5px;
+}
+.p23-two-box li{
+  position:relative;
+  padding-left:13px;
+  font-size:12.8px;
+  line-height:1.6;
+  color:var(--p23-ink2);
+  word-break:break-word;
+}
+.p23-two-box li::before{
+  content:"";
+  position:absolute;
+  left:2px;
+  top:8px;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:#b0b0b5;
+}
+
+.p23-meta{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:14px;
+  font-size:11.5px;
+  line-height:1.5;
+  color:var(--p23-muted);
+}
+.p23-meta .p23-stale{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(255,159,10,.13);
+  color:#a86500;
+  font-weight:600;
+}
+.p23-meta .p23-stale[hidden]{ display:none !important; }
+.p23-disclaimer{
+  margin-top:8px;
+  padding-top:10px;
+  border-top:1px solid var(--p23-line2);
+  font-size:11.5px;
+  line-height:1.6;
+  color:var(--p23-muted);
+}
+
+/* ===== 追问区 ===== */
+.p23-qa{
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid var(--p23-line2);
+}
+.p23-qa-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.p23-qa-title{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:14px;
+  font-weight:700;
+  color:var(--p23-ink);
+}
+.p23-qa-title svg{ width:16px; height:16px; color:var(--p23-blue2); flex:none; }
+.p23-qa-sub{ font-size:12px; color:var(--p23-muted); }
+.p23-quick{
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  padding:2px 1px 8px;
+  margin:0 -1px;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.p23-quick::-webkit-scrollbar{ display:none; }
+.p23-chip-btn{
+  flex:none;
+  min-height:34px;
+  padding:7px 12px;
+  border:1px solid var(--p23-line);
+  border-radius:999px;
+  background:#f5f5f7;
+  color:var(--p23-ink2);
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1.2;
+  white-space:nowrap;
+  transition:transform .16s var(--p23-ease),background .16s var(--p23-ease),border-color .16s var(--p23-ease);
+}
+.p23-chip-btn:hover{ background:#eef3fb; border-color:rgba(0,113,227,.2); color:#0b63c9; }
+.p23-chip-btn:active{ transform:scale(.96); }
+.p23-chip-btn:disabled{ opacity:.5; cursor:not-allowed; }
+.p23-chat{
+  display:grid;
+  gap:8px;
+  margin-bottom:10px;
+}
+.p23-chat:empty{ display:none; }
+.p23-msg{
+  max-width:88%;
+  padding:10px 13px;
+  border-radius:16px;
+  font-size:13px;
+  line-height:1.62;
+  white-space:pre-wrap;
+  word-break:break-word;
+  animation:p23-rise .28s var(--p23-ease) both;
+}
+.p23-msg.is-user{
+  justify-self:end;
+  background:linear-gradient(135deg,#0a84ff,#0071e3);
+  color:#fff;
+  border-bottom-right-radius:5px;
+  box-shadow:0 4px 14px rgba(0,113,227,.18);
+}
+.p23-msg.is-ai{
+  justify-self:start;
+  background:#f5f5f7;
+  color:var(--p23-ink2);
+  border:1px solid var(--p23-line2);
+  border-bottom-left-radius:5px;
+}
+.p23-msg.is-error{
+  background:rgba(255,59,48,.07);
+  border-color:rgba(255,59,48,.14);
+  color:#b3261e;
+}
+.p23-msg.is-pending{ color:var(--p23-muted); }
+.p23-msg.is-pending::after{ content:"…"; animation:p23-pulse 1s infinite; }
+.p23-ask{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.p23-ask-input{
+  flex:1 1 auto;
+  min-width:0;
+  min-height:44px;
+  padding:10px 15px;
+  border:1px solid var(--p23-line);
+  border-radius:999px;
+  background:#f5f5f7;
+  color:var(--p23-ink);
+  font-size:14px;
+  line-height:1.4;
+  outline:none;
+  transition:background .18s var(--p23-ease),border-color .18s var(--p23-ease),box-shadow .18s var(--p23-ease);
+}
+.p23-ask-input:focus{
+  background:#fff;
+  border-color:rgba(0,113,227,.45);
+  box-shadow:0 0 0 3px rgba(0,113,227,.12);
+}
+.p23-ask-input::placeholder{ color:#a1a1a6; }
+.p23-send-btn{
+  flex:none;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  border:0;
+  border-radius:50%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#0a84ff,#0071e3);
+  color:#fff;
+  box-shadow:0 6px 16px rgba(0,113,227,.26);
+  transition:transform .16s var(--p23-ease),opacity .16s var(--p23-ease);
+}
+.p23-send-btn svg{ width:18px; height:18px; }
+.p23-send-btn:hover{ filter:brightness(1.05); }
+.p23-send-btn:active{ transform:scale(.94); }
+.p23-send-btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+
+/* ===== API 设置弹层 ===== */
+.p23-modal{
+  position:fixed;
+  inset:0;
+  z-index:1010;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  -webkit-tap-highlight-color:transparent;
+}
+.p23-modal[hidden]{ display:none !important; }
+.p23-modal-backdrop{
+  position:absolute;
+  inset:0;
+  background:rgba(20,20,24,.36);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  animation:p23-fade .2s ease both;
+}
+.p23-modal-card{
+  position:relative;
+  width:min(560px,100%);
+  max-height:min(88vh,760px);
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+  border-radius:26px;
+  box-shadow:0 24px 70px rgba(0,0,0,.24),0 1px 0 rgba(255,255,255,.7) inset;
+  overflow:hidden;
+  animation:p23-pop .34s var(--p23-spring) both;
+}
+.p23-modal-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding:20px 20px 12px;
+  flex:none;
+}
+.p23-modal-head h3{
+  margin:0;
+  font-size:19px;
+  line-height:1.25;
+  font-weight:700;
+  letter-spacing:-.02em;
+  color:var(--p23-ink);
+}
+.p23-modal-head p{
+  margin:4px 0 0;
+  font-size:12px;
+  line-height:1.5;
+  color:var(--p23-muted);
+}
+.p23-modal-x{
+  width:34px;
+  height:34px;
+  flex:none;
+  border:0;
+  border-radius:50%;
+  background:#f2f2f7;
+  color:#6e6e73;
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:background .16s var(--p23-ease),transform .16s var(--p23-ease);
+}
+.p23-modal-x:hover{ background:#e8e8ed; color:#1d1d1f; }
+.p23-modal-x:active{ transform:scale(.93); }
+.p23-modal-body{
+  padding:4px 20px 8px;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  flex:1 1 auto;
+}
+.p23-field{ margin-bottom:13px; min-width:0; }
+.p23-field label{
+  display:block;
+  margin-bottom:6px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--p23-ink2);
+  letter-spacing:.01em;
+}
+.p23-field input{
+  width:100%;
+  box-sizing:border-box;
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid var(--p23-line);
+  border-radius:12px;
+  background:#f9f9fb;
+  color:var(--p23-ink);
+  font-size:14px;
+  line-height:1.4;
+  outline:none;
+  transition:background .16s var(--p23-ease),border-color .16s var(--p23-ease),box-shadow .16s var(--p23-ease);
+}
+.p23-field input:focus{
+  background:#fff;
+  border-color:rgba(0,113,227,.5);
+  box-shadow:0 0 0 3px rgba(0,113,227,.12);
+}
+.p23-field-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:12px;
+}
+.p23-tip{
+  margin:5px 0 0;
+  font-size:11.5px;
+  line-height:1.5;
+  color:var(--p23-muted);
+}
+.p23-providers{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.p23-provider{
+  min-height:42px;
+  padding:8px 6px;
+  border:1px solid var(--p23-line);
+  border-radius:13px;
+  background:#fff;
+  color:var(--p23-ink2);
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .16s var(--p23-ease),background .16s var(--p23-ease),border-color .16s var(--p23-ease),color .16s var(--p23-ease);
+}
+.p23-provider:hover{ background:#f5f5f7; }
+.p23-provider:active{ transform:scale(.97); }
+.p23-provider.is-on{
+  background:rgba(0,113,227,.08);
+  border-color:rgba(0,113,227,.45);
+  color:#0b63c9;
+  box-shadow:0 0 0 2px rgba(0,113,227,.08);
+}
+.p23-keywrap{ position:relative; }
+.p23-keywrap input{ padding-right:58px; }
+.p23-eye{
+  position:absolute;
+  right:6px;
+  top:50%;
+  transform:translateY(-50%);
+  min-height:32px;
+  padding:5px 9px;
+  border:0;
+  border-radius:9px;
+  background:#eef2f7;
+  color:var(--p23-ink2);
+  font-size:11.5px;
+  font-weight:600;
+  line-height:1;
+}
+.p23-eye:hover{ background:#e3ebf5; }
+.p23-adv{
+  margin:2px 0 8px;
+  padding:10px 12px;
+  border-radius:13px;
+  background:#f5f5f7;
+  font-size:12px;
+  line-height:1.6;
+  color:var(--p23-ink2);
+}
+.p23-adv summary{
+  cursor:pointer;
+  font-weight:600;
+  color:var(--p23-ink2);
+  outline:none;
+}
+.p23-adv p{ margin:8px 0 0; font-size:11.5px; line-height:1.65; color:var(--p23-muted); }
+.p23-adv code{
+  padding:1px 4px;
+  border-radius:4px;
+  background:rgba(60,60,67,.08);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11px;
+  color:#3a3a3c;
+}
+.p23-modal-msg{
+  min-height:20px;
+  margin-top:4px;
+  font-size:12px;
+  line-height:1.55;
+  font-weight:600;
+  color:var(--p23-muted);
+  word-break:break-word;
+}
+.p23-modal-msg.is-ok{ color:#147a3b; }
+.p23-modal-msg.is-err{ color:#c9241b; }
+.p23-modal-msg.is-busy{ color:#0b63c9; }
+.p23-modal-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:12px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--p23-line2);
+  background:#fff;
+  flex:none;
+}
+.p23-foot-right{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.p23-text-btn{
+  min-height:36px;
+  padding:6px 4px;
+  border:0;
+  background:transparent;
+  color:#c9241b;
+  font-size:12px;
+  font-weight:600;
+}
+.p23-text-btn:hover{ text-decoration:underline; }
+.p23-modal-foot .p23-run-btn{ min-height:40px; padding:9px 18px; font-size:13px; }
+.p23-modal-foot .p23-ghost-btn{ min-height:40px; }
+
+/* ===== 动画 ===== */
+@keyframes p23-pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+@keyframes p23-shimmer{ 0%{ background-position:180% 0; } 100%{ background-position:-40% 0; } }
+@keyframes p23-bounce{
+  0%,80%,100%{ transform:translateY(0); opacity:.55; }
+  40%{ transform:translateY(-4px); opacity:1; }
+}
+@keyframes p23-rise{
+  from{ opacity:0; transform:translateY(8px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+@keyframes p23-pop{
+  from{ opacity:0; transform:scale(.94) translateY(8px); }
+  to{ opacity:1; transform:scale(1) translateY(0); }
+}
+@keyframes p23-fade{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes p23-spin{ to{ transform:rotate(360deg); } }
+
+/* ===== 移动端适配 ===== */
+@media (max-width:640px){
+  .p23-hero-jump{ min-height:32px; padding:5px 11px; font-size:12px; gap:5px; }
+  .p23-head{ gap:12px; }
+  .p23-head h2{ font-size:20px; letter-spacing:-.025em; }
+  .p23-head p{ font-size:12.5px; }
+  .p23-head-side{ width:100%; justify-content:space-between; }
+  .p23-state{ max-width:calc(100% - 108px); }
+  .p23-ghost-btn{ min-height:44px; padding:8px 14px; }
+  .p23-actions{ align-items:stretch; }
+  .p23-run-btn{ min-height:48px; flex:1 1 auto; }
+  .p23-stop-btn{ min-height:48px; }
+  .p23-hint{ flex:1 1 100%; }
+  .p23-empty{ padding:16px; gap:12px; }
+  .p23-empty-list{ grid-template-columns:1fr; gap:5px; }
+  .p23-verdict{ padding:16px; gap:14px; align-items:flex-start; }
+  .p23-ring{ width:84px; height:84px; }
+  .p23-ring-in{ width:66px; height:66px; }
+  .p23-ring-in b{ font-size:23px; }
+  .p23-ring-in span{ font-size:9px; }
+  .p23-summary{ font-size:16px; margin-top:8px; }
+  .p23-views{ grid-template-columns:1fr; gap:9px; }
+  .p23-two{ grid-template-columns:1fr; gap:9px; }
+  .p23-view, .p23-two-box{ padding:14px; }
+  .p23-pick{ padding:11px 12px; }
+  .p23-qa{ margin-top:16px; padding-top:14px; }
+  .p23-ask-input{ font-size:16px; }
+  .p23-modal{ padding:10px; align-items:flex-end; }
+  .p23-modal-card{ width:100%; max-height:92vh; border-radius:24px; }
+  .p23-modal-head{ padding:16px 16px 8px; }
+  .p23-modal-body{ padding:2px 16px 6px; }
+  .p23-modal-foot{ padding:10px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .p23-field-row{ grid-template-columns:1fr; gap:0; }
+  .p23-providers{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .p23-provider{ min-height:44px; }
+  .p23-field input{ font-size:16px; min-height:46px; }
+  .p23-modal-foot .p23-run-btn,
+  .p23-modal-foot .p23-ghost-btn{ min-height:44px; }
+}
+
+@media (max-width:380px){
+  .p23-verdict{ flex-direction:column; align-items:center; text-align:center; }
+  .p23-tags{ justify-content:center; }
+  .p23-verdict-main{ width:100%; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  #p23Ai *,
+  .p23-modal *{ animation:none !important; transition:none !important; }
+}
 </style>
 </head>
 <body>
@@ -12549,6 +13624,1343 @@ window.FUND50 = { version: 2, state, FUNDS, TICKER, SNAPSHOT, calcAllocation, es
       observeValues();
     } catch (e) { /* 忽略 */ }
   });
+})();
+</script>
+<script data-mod="p23_ai_judge">
+/* ==========================================================================
+ * p23_ai_judge · AI 独立研判
+ * --------------------------------------------------------------------------
+ * 1) 在「今日执行单」后注入 AI 研判卡片，hero 内注入快捷入口胶囊
+ * 2) 支持任意 OpenAI Chat Completions 兼容接口（DeepSeek / 豆包方舟 / Kimi /
+ *    通义千问 / OpenAI / 自定义代理），API 地址、模型、Key 均可配置
+ * 3) Key 只保存在本机 localStorage，请求由浏览器直接发往用户配置的接口
+ * 4) 输出结构化研判：机会分、立场、执行结论、市场判断、Top3 点评、风险、行动
+ * 5) 支持基于研判结果的追问对话；支持停止请求、测试连接、清除配置
+ * 原生 ES2017，IIFE 包裹；不修改模板状态，不调用 renderAll，不写页面源码。
+ * ========================================================================== */
+(function () {
+  "use strict";
+
+  var CFG_KEY = "fund50_ai_cfg_v1";
+  var LAST_KEY = "fund50_ai_last_v1";
+  var CHAT_KEY = "fund50_ai_chat_v1";
+  var MOOD_KEY = "fund50_p01_last";
+  var MAX_CHAT_STORE = 12;
+
+  var PROVIDERS = {
+    deepseek: {
+      name: "DeepSeek",
+      endpoint: "https://api.deepseek.com/chat/completions",
+      model: "deepseek-chat",
+      keyHint: "sk-...（DeepSeek 开放平台）",
+      tip: "DeepSeek 开放平台创建的 API Key，支持浏览器直接请求。"
+    },
+    doubao: {
+      name: "豆包·方舟",
+      endpoint: "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+      model: "doubao-seed-1-6-250615",
+      keyHint: "火山方舟 API Key",
+      tip: "模型可填模型 ID，或控制台创建的推理接入点 ID（ep-... 开头）。"
+    },
+    kimi: {
+      name: "Kimi",
+      endpoint: "https://api.moonshot.cn/v1/chat/completions",
+      model: "moonshot-v1-8k",
+      keyHint: "sk-...（Moonshot 开放平台）",
+      tip: "Moonshot 开放平台的 API Key，支持浏览器直接请求。"
+    },
+    qwen: {
+      name: "通义千问",
+      endpoint: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      model: "qwen-plus",
+      keyHint: "sk-...（阿里云百炼）",
+      tip: "如浏览器提示跨域失败，请改用自定义代理地址。"
+    },
+    openai: {
+      name: "OpenAI",
+      endpoint: "https://api.openai.com/v1/chat/completions",
+      model: "gpt-4o-mini",
+      keyHint: "sk-...",
+      tip: "国内网络或浏览器跨域受限时，请改用自定义代理地址。"
+    },
+    custom: {
+      name: "自定义",
+      endpoint: "",
+      model: "",
+      keyHint: "本地代理可留空",
+      tip: "任意 OpenAI 兼容的 /chat/completions 地址；只填到 /v1 也会自动补全。"
+    }
+  };
+
+  var SYSTEM_JUDGE =
+    "你是一名严谨、克制的基金组合风控顾问，服务对象是用固定小预算（每天几十元）做纪律化定投的普通投资者。" +
+    "你会收到某量化工具当日生成的快照，包含指数行情、市场温度、Top10榜单、追高闸门、预算分配、持仓摘要与固定交易规则。" +
+    "请独立研判，不要机械复述数据；可以认同量化榜单，也可以指出榜单结构缺陷并建议减半、观望或暂缓。" +
+    "硬性要求：" +
+    "1) 只能依据输入数据推理，不得编造新闻、宏观事件、基金经理、规模、政策或未来收益；数据没给的不要猜。" +
+    "2) 使用简体中文，直接、具体、可执行，不说空话；避免“必涨、稳赚、保证、抄底”等绝对化承诺。" +
+    "3) 记住场外基金约束：交易日15:00前按当日净值、之后按下一交易日；持有不满7天赎回费1.5%；定投小额多笔，别建议频繁交易。" +
+    "4) 结论要明确回答：今天要不要照执行单买？买多少？哪些要谨慎？" +
+    "5) 只输出一个合法 JSON 对象，不要输出 markdown 代码块、注释或任何额外文字。" +
+    "JSON 字段要求：" +
+    "{" +
+    "\"score\": 0到100的整数（对今日机会的评分：0=极度谨慎回避，50=中性，100=非常积极）," +
+    "\"stance\": \"乐观\"|\"偏多\"|\"中性\"|\"谨慎\"|\"偏空\"," +
+    "\"confidence\": 0到100的整数（把握度）," +
+    "\"execution\": \"照执行单\"|\"减半执行\"|\"只买前二\"|\"观望\"|\"暂缓\"," +
+    "\"summary\": \"一句话结论，不超过50字，直接回答今天要不要照执行单买\"," +
+    "\"marketView\": \"80到140字，结合指数、温度、Top10风格与波动数据判断市场结构\"," +
+    "\"executionReason\": \"50到100字，解释为什么给这个执行结论，并说明预算如何分配\"," +
+    "\"topPicks\": [{\"code\":\"6位基金代码\",\"verdict\":\"看好\"|\"中性\"|\"回避\",\"comment\":\"不超过40字点评\"}]," +
+    "\"risks\": [\"2到4条具体风险，每条不超过30字\"]," +
+    "\"actions\": [\"2到4条今天可执行的操作，每条不超过35字\"]," +
+    "\"disclaimer\": \"不超过30字的风险提示\"" +
+    "}" +
+    " topPicks 必须覆盖榜单前三名（按排名顺序），code 必须使用输入里的真实代码。";
+
+  var SYSTEM_CHAT =
+    "你是同一基金决策助手，已经基于今日快照给出过一份 AI 研判。现在继续回答用户的追问。" +
+    "要求：1) 只依据提供的今日数据和已有研判，不得编造新闻或未来收益；2) 回答直接、具体，控制在160字以内，必要时分1-2点；" +
+    "3) 涉及买卖时给条件式建议（如果…就…），提醒不构成投资建议；4) 不要输出 Markdown 标题或代码块，用纯文本。";
+
+  var state = {
+    cfg: null,
+    last: null,
+    chat: [],
+    busy: false,
+    chatBusy: false,
+    abort: null,
+    testBusy: false,
+    initialized: false
+  };
+
+  /* ---------- 基础工具 ---------- */
+  function byId(id) { return document.getElementById(id); }
+  function qs(sel, root) {
+    try { return (root || document).querySelector(sel); } catch (e) { return null; }
+  }
+  function esc(s) {
+    var F = window.FUND50;
+    if (F && typeof F.esc === "function") return F.esc(s == null ? "" : String(s));
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function readLS(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+  function writeLS(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+  function removeLS(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+  function clampNum(v, min, max, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) n = fallback;
+    return Math.max(min, Math.min(max, Math.round(n)));
+  }
+  function cleanText(v, max) {
+    var s = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+    if (max && s.length > max) s = s.slice(0, max).replace(/[，。、；：,.!?！？\s]+$/, "") + "…";
+    return s;
+  }
+  function cleanList(v, maxItems, maxLen, fallback) {
+    var arr = [];
+    if (Array.isArray(v)) {
+      arr = v.map(function (x) {
+        if (typeof x === "string") return cleanText(x, maxLen);
+        if (x && typeof x === "object") {
+          return cleanText(x.text || x.desc || x.content || x.title || "", maxLen);
+        }
+        return "";
+      }).filter(Boolean);
+    } else if (typeof v === "string" && v.trim()) {
+      arr = [cleanText(v, maxLen)];
+    }
+    if (!arr.length) arr = fallback.slice();
+    return arr.slice(0, maxItems);
+  }
+
+  /* ---------- 配置管理 ---------- */
+  function defaultCfg() {
+    return {
+      provider: "deepseek",
+      endpoint: PROVIDERS.deepseek.endpoint,
+      model: PROVIDERS.deepseek.model,
+      key: ""
+    };
+  }
+  function sanitizeCfg(raw) {
+    var c = defaultCfg();
+    if (!raw || typeof raw !== "object") return c;
+    if (raw.provider && PROVIDERS[raw.provider]) c.provider = raw.provider;
+    if (typeof raw.endpoint === "string") c.endpoint = raw.endpoint.trim();
+    if (typeof raw.model === "string") c.model = raw.model.trim();
+    if (typeof raw.key === "string") c.key = raw.key.trim();
+    return c;
+  }
+  function loadCfg() {
+    var saved = readLS(CFG_KEY);
+    return sanitizeCfg(saved);
+  }
+  function saveCfg(cfg) {
+    var c = sanitizeCfg(cfg);
+    writeLS(CFG_KEY, c);
+    state.cfg = c;
+    return c;
+  }
+  function isLocalEndpoint(url) {
+    return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(String(url || ""));
+  }
+  function cfgConfigured(cfg) {
+    if (!cfg || !cfg.endpoint || !cfg.model) return false;
+    if (cfg.key) return true;
+    if (cfg.provider === "custom" || isLocalEndpoint(cfg.endpoint)) return true;
+    return false;
+  }
+  function providerName(key) {
+    return (PROVIDERS[key] && PROVIDERS[key].name) || key || "自定义";
+  }
+  function normalizeEndpoint(raw) {
+    var u = String(raw || "").trim();
+    if (!u) return "";
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    u = u.replace(/\/+$/, "");
+    if (/\/chat\/completions$/i.test(u)) return u;
+    if (/api\.deepseek\.com$/i.test(u)) return u + "/chat/completions";
+    if (/\/v\d+(\.\d+)?$/i.test(u)) return u + "/chat/completions";
+    if (/\/compatible-mode\/v\d+$/i.test(u)) return u + "/chat/completions";
+    return u + "/chat/completions";
+  }
+  function endpointHost(url) {
+    try {
+      var u = new URL(url);
+      return u.host;
+    } catch (e) { return String(url || "").replace(/^https?:\/\//i, "").split("/")[0]; }
+  }
+
+  /* ---------- 读取当前页面数据 ---------- */
+  function readMood() {
+    var m = readLS(MOOD_KEY);
+    if (m && typeof m.score === "number" && isFinite(m.score)) {
+      return { score: Math.round(m.score), tier: String(m.tier || "") };
+    }
+    var el = byId("p01Score");
+    if (el) {
+      var n = Number(String(el.textContent || "").trim());
+      if (isFinite(n)) {
+        var tierEl = byId("p01Tier");
+        return { score: Math.round(n), tier: tierEl ? String(tierEl.textContent || "").trim() : "" };
+      }
+    }
+    return null;
+  }
+  function buildPayload() {
+    var F = window.FUND50;
+    if (!F || !F.state) return null;
+    var st = F.state;
+    var top10 = Array.isArray(st.ranked) ? st.ranked.slice(0, 10) : [];
+    var alloc = [];
+    try { alloc = F.calcAllocation(st.budget, st.ranked) || []; } catch (e) { alloc = []; }
+    var mood = readMood();
+    var quotes = st.quotes || {};
+    var indices = [];
+    (F.TICKER || []).forEach(function (t) {
+      var q = quotes[t.q];
+      if (q && isFinite(q.price)) {
+        indices.push({
+          name: t.name,
+          price: Math.round(Number(q.price) * 100) / 100,
+          pct: isFinite(q.pct) ? Math.round(Number(q.pct) * 100) / 100 : null
+        });
+      }
+    });
+    var holdings = [];
+    (st.holdings || []).forEach(function (h) {
+      try {
+        var f = F.findFund(h.code);
+        if (!f) return;
+        var e = F.estNavFor(f);
+        var buyNav = Number(h.buyNav);
+        if (!isFinite(buyNav) || buyNav <= 0) return;
+        var pnlPct = (e.nav / buyNav - 1) * 100;
+        var days = 0;
+        try {
+          var a = Date.parse(String(h.buyDate) + "T00:00:00Z");
+          var b = Date.parse(F.todayStr() + "T00:00:00Z");
+          if (isFinite(a) && isFinite(b)) days = Math.max(0, Math.round((b - a) / 86400000));
+        } catch (e2) {}
+        holdings.push({
+          code: h.code,
+          name: h.name || f.name,
+          buyDate: h.buyDate,
+          buyNav: Math.round(buyNav * 10000) / 10000,
+          amount: Number(h.amount) || 0,
+          estNav: Math.round(e.nav * 10000) / 10000,
+          pnlPct: Math.round(pnlPct * 100) / 100,
+          holdingDays: days
+        });
+      } catch (e3) {}
+    });
+    var timing = "";
+    try { timing = F.tradeTiming().text; } catch (e4) {}
+    return {
+      date: F.todayStr(),
+      navAsOf: st.asof || "",
+      computedAt: st.computedAt || "",
+      tradeTiming: timing,
+      budget: st.budget,
+      market: {
+        moodScore: mood ? mood.score : null,
+        moodTier: mood ? mood.tier : null,
+        indices: indices,
+        poolCount: (st.funds || []).length,
+        gatedCount: (st.gated || []).length,
+        gated: (st.gated || []).map(function (g) {
+          return { code: g.code, name: g.name, r5Pct: Math.round(g.r5 * 10000) / 100 };
+        })
+      },
+      top10: top10.map(function (f, i) {
+        var amt = 0;
+        for (var k = 0; k < alloc.length; k++) {
+          if (alloc[k].fund && alloc[k].fund.code === f.code) { amt = alloc[k].amt; break; }
+        }
+        return {
+          rank: i + 1,
+          code: f.code,
+          name: f.name,
+          category: f.tag,
+          nav: Math.round(f.nav * 10000) / 10000,
+          navDate: f.date,
+          dayChgPct: Math.round(f.chg * 10000) / 100,
+          r5Pct: Math.round(f.r5 * 10000) / 100,
+          r20Pct: Math.round(f.r20 * 10000) / 100,
+          vol20Pct: Math.round(f.sig * 10000) / 100,
+          qScore: Math.round(f.Q * 10) / 10,
+          suggestedAmount: amt
+        };
+      }),
+      holdings: holdings,
+      holdingsCount: holdings.length,
+      rules: {
+        scoring: "Q = 50 + 20 × [0.35·z(−近5日) + 0.30·z(−近20日) + 0.20·z(−20日波动)]",
+        gate: "近5日涨幅 > +5% 当日剔除，不纳入Top10",
+        allocation: "预算≥50按前3名 50% / 30% / 20% 分配；预算20-49分给前2名；<20全给第1名",
+        fees: "场外基金T+1确认；持有不满7天赎回费1.5%；交易日15:00为下单截止",
+        sellRules: "浮亏≤−5%止损；浮盈≥+8%减半止盈；≥+12%清仓；满7天且掉出Top10建议换仓"
+      }
+    };
+  }
+  function fingerprint(payload) {
+    if (!payload) return "";
+    var h = 5381;
+    var s = JSON.stringify({
+      date: payload.date,
+      asof: payload.navAsOf,
+      budget: payload.budget,
+      top: payload.top10.map(function (x) { return x.code + ":" + x.qScore + ":" + x.r5Pct; }),
+      hold: payload.holdings.map(function (x) { return x.code + ":" + x.amount + ":" + x.pnlPct; })
+    });
+    for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return payload.date + "-" + h.toString(36);
+  }
+
+  /* ---------- 解析 AI 返回 ---------- */
+  function extractContent(data) {
+    if (!data) return "";
+    if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text;
+    var ch = data.choices && data.choices[0];
+    if (!ch) return "";
+    var msg = ch.message || ch.delta || {};
+    var content = msg.content;
+    if (typeof content === "string") return content;
+    if (Array.isArray(content)) {
+      return content.map(function (p) {
+        if (typeof p === "string") return p;
+        if (p && typeof p.text === "string") return p.text;
+        return "";
+      }).join("");
+    }
+    if (typeof ch.text === "string") return ch.text;
+    if (typeof msg.reasoning_content === "string") return msg.reasoning_content;
+    return "";
+  }
+  function extractJson(text) {
+    var t = String(text || "").trim();
+    if (!t) throw new Error("AI 返回内容为空，请重试或换一个模型。");
+    t = t.replace(/^\uFEFF/, "");
+    var fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence && fence[1]) t = fence[1].trim();
+    try { return JSON.parse(t); } catch (e) {}
+    var start = t.indexOf("{");
+    var end = t.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      try { return JSON.parse(t.slice(start, end + 1)); } catch (e2) {}
+    }
+    throw new Error("AI 返回的不是合法 JSON，未能解析研判结果。请重试一次，或换用指令遵循更强的模型。");
+  }
+  function normalizeJudgment(obj, payload) {
+    var o = (obj && typeof obj === "object") ? obj : {};
+    var stances = ["乐观", "偏多", "中性", "谨慎", "偏空"];
+    var executions = ["照执行单", "减半执行", "只买前二", "观望", "暂缓"];
+    var stance = stances.indexOf(o.stance) >= 0 ? o.stance : "中性";
+    if (stances.indexOf(o.stance) < 0 && o.stance) {
+      var s0 = String(o.stance);
+      if (/乐观/.test(s0)) stance = "乐观";
+      else if (/偏多|看多|积极/.test(s0)) stance = "偏多";
+      else if (/谨慎|警惕/.test(s0)) stance = "谨慎";
+      else if (/偏空|看空|悲观/.test(s0)) stance = "偏空";
+    }
+    var execRaw = o.execution || o.action || o.verdict || o.recommendation || "";
+    var exec = executions.indexOf(execRaw) >= 0 ? execRaw : "";
+    if (!exec && execRaw) {
+      var e0 = String(execRaw);
+      if (/暂缓|暂停|不买|别买/.test(e0)) exec = "暂缓";
+      else if (/观望|等待/.test(e0)) exec = "观望";
+      else if (/前二|前2/.test(e0)) exec = "只买前二";
+      else if (/减半|半仓|减仓/.test(e0)) exec = "减半执行";
+      else if (/照|执行单|正常/.test(e0)) exec = "照执行单";
+    }
+    if (!exec) exec = "观望";
+
+    var top10 = (payload && payload.top10) || [];
+    var rawPicks = Array.isArray(o.topPicks) ? o.topPicks : [];
+    var picks = [];
+    rawPicks.forEach(function (p) {
+      if (!p || typeof p !== "object") return;
+      var code = String(p.code == null ? "" : p.code).replace(/\D/g, "").slice(0, 6);
+      if (code && code.length < 6) code = ("000000" + code).slice(-6);
+      var name = String(p.name || "");
+      var hit = null;
+      for (var i = 0; i < top10.length; i++) {
+        if (top10[i].code === code || (name && top10[i].name === name)) { hit = top10[i]; break; }
+      }
+      if (!hit && code && top10.length) {
+        for (var j = 0; j < top10.length; j++) {
+          if (top10[j].code === code) { hit = top10[j]; break; }
+        }
+      }
+      if (!hit) return;
+      var v = String(p.verdict || "中性");
+      if (!/看好|中性|回避/.test(v)) {
+        if (/谨慎|风险|减|卖/.test(v)) v = "回避";
+        else if (/好|积极|推荐/.test(v)) v = "看好";
+        else v = "中性";
+      } else {
+        v = v.indexOf("看好") >= 0 ? "看好" : (v.indexOf("回避") >= 0 ? "回避" : "中性");
+      }
+      picks.push({
+        code: hit.code,
+        name: hit.name,
+        verdict: v,
+        comment: cleanText(p.comment || p.reason || "", 64)
+      });
+    });
+    /* 去重并确保前三名都有点评 */
+    var seen = {};
+    picks = picks.filter(function (p) { if (seen[p.code]) return false; seen[p.code] = true; return true; });
+    top10.slice(0, 3).forEach(function (f) {
+      if (!seen[f.code] && picks.length < 5) {
+        picks.push({ code: f.code, name: f.name, verdict: "中性", comment: "模型未单独点评，按榜单顺位观察。" });
+        seen[f.code] = true;
+      }
+    });
+    picks = picks.slice(0, 5);
+
+    return {
+      score: clampNum(o.score, 0, 100, 50),
+      stance: stance,
+      confidence: clampNum(o.confidence, 0, 100, 60),
+      execution: exec,
+      summary: cleanText(o.summary || o.conclusion || "模型未给出明确结论，请结合榜单数据自行判断。", 70),
+      marketView: cleanText(o.marketView || o.market_view || "模型未返回市场判断。", 220),
+      executionReason: cleanText(o.executionReason || o.execution_reason || "模型未返回执行理由。", 200),
+      topPicks: picks,
+      risks: cleanList(o.risks, 4, 48, ["模型未单独列出风险，请留意市场波动与持有期费率。"]),
+      actions: cleanList(o.actions, 4, 54, ["按自身风险承受能力决策，避免一次性重仓。"]),
+      disclaimer: cleanText(o.disclaimer || "AI 观点仅供参考，不构成投资建议。", 48)
+    };
+  }
+
+  /* ---------- 接口调用 ---------- */
+  function friendlyHttpError(status, detail) {
+    var d = cleanText(detail || "", 180);
+    if (status === 401 || status === 403) return "API Key 无效、已过期或没有权限（HTTP " + status + "）。请到「API 设置」重新填写 Key。";
+    if (status === 404) return "接口地址或模型名不正确（HTTP 404）。请检查 API 地址是否包含 /v1 或 /chat/completions，以及模型名是否可用。";
+    if (status === 429) return "请求过于频繁或账户额度/余额不足（HTTP 429）。稍后再试，或检查 API 平台余额。";
+    if (status === 400) return "接口拒绝了请求参数（HTTP 400）" + (d ? "：" + d : "。请检查模型名或接口地址。");
+    if (status >= 500) return "AI 服务暂时不可用（HTTP " + status + "），请稍后再试。";
+    return "请求失败（HTTP " + status + "）" + (d ? "：" + d : "。");
+  }
+  async function apiCall(messages, opts) {
+    opts = opts || {};
+    var cfg = opts.config || state.cfg || loadCfg();
+    var url = normalizeEndpoint(cfg.endpoint);
+    if (!url || !/^https?:\/\//i.test(url)) throw new Error("API 地址无效，请在「API 设置」里填写完整 http(s) 地址。");
+    if (!cfg.model) throw new Error("模型名未填写，请在「API 设置」里补充模型名。");
+
+    var headers = { "Content-Type": "application/json" };
+    if (cfg.key) headers["Authorization"] = "Bearer " + cfg.key;
+
+    var body = {
+      model: cfg.model,
+      messages: messages,
+      temperature: typeof opts.temperature === "number" ? opts.temperature : 0.35,
+      max_tokens: opts.maxTokens || 1500,
+      stream: false
+    };
+
+    var ctrl = null;
+    try { if (typeof AbortController !== "undefined") ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    var timeoutMs = opts.timeout || 75000;
+    var timedOut = false;
+    var ext = opts.signal;
+    function onExtAbort() { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }
+    if (ext && ext.addEventListener) {
+      if (ext.aborted) onExtAbort();
+      else ext.addEventListener("abort", onExtAbort, { once: true });
+    }
+    var timer = setTimeout(function () {
+      timedOut = true;
+      if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+    }, timeoutMs);
+
+    try {
+      var fetchOpts = { method: "POST", headers: headers, body: JSON.stringify(body) };
+      if (ctrl) fetchOpts.signal = ctrl.signal;
+      var res;
+      try {
+        res = await fetch(url, fetchOpts);
+      } catch (err) {
+        if (ext && ext.aborted) { var ea = new Error("aborted"); ea.aborted = true; throw ea; }
+        if (timedOut) throw new Error("请求超时（" + Math.round(timeoutMs / 1000) + " 秒），请检查网络或换一个响应更快的模型。");
+        if (err && err.name === "AbortError") { var eb = new Error("aborted"); eb.aborted = true; throw eb; }
+        throw new Error("无法连接接口：可能是网络不通、浏览器跨域（CORS）限制或地址写错。DeepSeek / 豆包方舟 / Kimi 支持浏览器直连；其他服务请在「API 设置」里换成可跨域的代理地址。（" + (err && err.message ? err.message : "网络错误") + "）");
+      }
+      var text = "";
+      try { text = await res.text(); } catch (e) { text = ""; }
+      if (!res.ok) {
+        var detail = "";
+        try {
+          var ej = JSON.parse(text);
+          detail = (ej && ej.error && (ej.error.message || ej.error.code)) || (ej && (ej.message || ej.msg)) || "";
+        } catch (e2) { detail = text; }
+        throw new Error(friendlyHttpError(res.status, detail));
+      }
+      var data = null;
+      try { data = JSON.parse(text); } catch (e3) {
+        throw new Error("接口返回的不是 JSON，可能地址指向了网页而不是 API。请检查 API 地址。");
+      }
+      var content = extractContent(data);
+      if (!content || !String(content).trim()) {
+        var finish = data && data.choices && data.choices[0] && data.choices[0].finish_reason;
+        throw new Error("接口返回内容为空" + (finish ? "（finish_reason=" + finish + "）" : "") + "。请检查模型名，或换一个支持对话补全的模型。");
+      }
+      return {
+        content: String(content),
+        usage: (data && data.usage) || null,
+        model: (data && data.model) || cfg.model
+      };
+    } finally {
+      clearTimeout(timer);
+      if (ext && ext.removeEventListener) {
+        try { ext.removeEventListener("abort", onExtAbort); } catch (e) {}
+      }
+    }
+  }
+
+  /* ---------- 提示词 ---------- */
+  function buildJudgeMessages(payload) {
+    return [
+      { role: "system", content: SYSTEM_JUDGE },
+      { role: "user", content: "以下是今日快照（JSON）：\n" + JSON.stringify(payload) + "\n\n请独立研判，并严格按系统要求只输出一个 JSON 对象。" }
+    ];
+  }
+  function buildChatMessages(question) {
+    var payload = buildPayload();
+    var last = state.last;
+    var msgs = [{ role: "system", content: SYSTEM_CHAT }];
+    var ctx = "今日快照：\n" + JSON.stringify(payload || {}) + "\n\n已有AI研判：\n" + JSON.stringify(last && last.judgment ? last.judgment : {});
+    msgs.push({ role: "user", content: ctx });
+    msgs.push({ role: "assistant", content: last && last.judgment ? (last.judgment.summary + " " + last.judgment.executionReason) : "暂无研判" });
+    var hist = state.chat.filter(function (m) { return m && (m.role === "user" || m.role === "assistant") && m.content && !m.error; }).slice(-6);
+    hist.forEach(function (m) { msgs.push({ role: m.role, content: String(m.content) }); });
+    msgs.push({ role: "user", content: question });
+    return msgs;
+  }
+
+  /* ---------- 页面骨架 ---------- */
+  function sparkSvg(size) {
+    return '<svg width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>' +
+      '<path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>';
+  }
+  function gearSvg() {
+    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+  }
+  function chatSvg() {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  }
+  function sendSvg() {
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>';
+  }
+  function warnSvg() {
+    return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+  }
+
+  function ensureSection() {
+    if (byId("p23Ai")) return;
+    var main = qs("main.wrap");
+    if (!main) return;
+    var sec = document.createElement("section");
+    sec.className = "card p23-card";
+    sec.id = "p23Ai";
+    sec.setAttribute("aria-labelledby", "p23Title");
+    sec.innerHTML =
+      '<div class="p23-head">' +
+        '<div class="p23-head-main">' +
+          '<div class="p23-kicker"><span class="p23-spark">' + sparkSvg(13) + '</span>AI JUDGE · 接入大模型 API</div>' +
+          '<h2 id="p23Title">AI 独立研判</h2>' +
+          '<p>把今日 Top10、市场温度和持仓摘要发给你配置的大模型 API，让 AI 独立判断：今天该不该照执行单买、买多少、风险在哪里。</p>' +
+        '</div>' +
+        '<div class="p23-head-side">' +
+          '<span class="p23-state" id="p23State"><i></i><span id="p23StateText">未配置 API</span></span>' +
+          '<button type="button" class="p23-ghost-btn" id="p23OpenSettings">' + gearSvg() + '<span>API 设置</span></button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="p23-actions">' +
+        '<button type="button" class="p23-run-btn" id="p23RunBtn"><span class="p23-btn-ico">✦</span><span id="p23RunLabel">AI 研判今日榜单</span></button>' +
+        '<button type="button" class="p23-stop-btn" id="p23StopBtn" hidden>停止</button>' +
+        '<span class="p23-hint" id="p23Hint">API Key 只保存在本机浏览器，不写入网页源码</span>' +
+      '</div>' +
+      '<div class="p23-result" id="p23Result" aria-live="polite"></div>' +
+      '<div class="p23-qa" id="p23Qa">' +
+        '<div class="p23-qa-head">' +
+          '<div class="p23-qa-title">' + chatSvg() + '<span>继续追问 AI</span></div>' +
+          '<span class="p23-qa-sub">AI 会结合今日数据和研判结果回答</span>' +
+        '</div>' +
+        '<div class="p23-quick" id="p23Quick">' +
+          '<button type="button" class="p23-chip-btn" data-q="今天 ¥50 照执行单买可以吗？">今天照执行单买可以吗？</button>' +
+          '<button type="button" class="p23-chip-btn" data-q="Top3 里哪一只最稳，哪一只最需要谨慎？">Top3 谁最稳？</button>' +
+          '<button type="button" class="p23-chip-btn" data-q="如果买入后一周跌了 5%，按规则该怎么办？">跌 5% 怎么办？</button>' +
+          '<button type="button" class="p23-chip-btn" data-q="预算 50 元，能不能只买第一名？">只买第一名行吗？</button>' +
+        '</div>' +
+        '<div class="p23-chat" id="p23Chat" aria-live="polite"></div>' +
+        '<div class="p23-ask">' +
+          '<input class="p23-ask-input" id="p23AskInput" type="text" maxlength="200" placeholder="追问 AI：例如 Top3 里谁最稳？" autocomplete="off">' +
+          '<button type="button" class="p23-send-btn" id="p23AskBtn" aria-label="发送问题">' + sendSvg() + '</button>' +
+        '</div>' +
+      '</div>';
+
+    var anchor = qs(".card.exec", main);
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+    else {
+      var hold = byId("holdings");
+      if (hold && hold.parentNode) hold.parentNode.insertBefore(sec, hold);
+      else main.appendChild(sec);
+    }
+    ensureModal();
+  }
+
+  function ensureModal() {
+    if (byId("p23Modal")) return;
+    var modal = document.createElement("div");
+    modal.className = "p23-modal";
+    modal.id = "p23Modal";
+    modal.hidden = true;
+    modal.innerHTML =
+      '<div class="p23-modal-backdrop" id="p23ModalBackdrop"></div>' +
+      '<div class="p23-modal-card" role="dialog" aria-modal="true" aria-labelledby="p23ModalTitle">' +
+        '<div class="p23-modal-head">' +
+          '<div>' +
+            '<h3 id="p23ModalTitle">AI API 设置</h3>' +
+            '<p>兼容 OpenAI Chat Completions 接口 · 配置只保存在本机浏览器</p>' +
+          '</div>' +
+          '<button type="button" class="p23-modal-x" id="p23ModalClose" aria-label="关闭设置">×</button>' +
+        '</div>' +
+        '<div class="p23-modal-body">' +
+          '<div class="p23-field">' +
+            '<label>服务商</label>' +
+            '<div class="p23-providers" id="p23Providers">' +
+              '<button type="button" class="p23-provider" data-p="deepseek">DeepSeek</button>' +
+              '<button type="button" class="p23-provider" data-p="doubao">豆包·方舟</button>' +
+              '<button type="button" class="p23-provider" data-p="kimi">Kimi</button>' +
+              '<button type="button" class="p23-provider" data-p="qwen">通义千问</button>' +
+              '<button type="button" class="p23-provider" data-p="openai">OpenAI</button>' +
+              '<button type="button" class="p23-provider" data-p="custom">自定义</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="p23-field">' +
+            '<label for="p23Endpoint">API 地址（Chat Completions 端点）</label>' +
+            '<input id="p23Endpoint" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.deepseek.com/chat/completions">' +
+            '<p class="p23-tip" id="p23ProviderTip"></p>' +
+          '</div>' +
+          '<div class="p23-field-row">' +
+            '<div class="p23-field">' +
+              '<label for="p23Model">模型名</label>' +
+              '<input id="p23Model" type="text" autocomplete="off" spellcheck="false" placeholder="如 deepseek-chat">' +
+            '</div>' +
+            '<div class="p23-field">' +
+              '<label for="p23Key">API Key</label>' +
+              '<div class="p23-keywrap">' +
+                '<input id="p23Key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">' +
+                '<button type="button" class="p23-eye" id="p23Eye">显示</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<details class="p23-adv">' +
+            '<summary>为什么有的接口会提示跨域？怎么用代理？</summary>' +
+            '<p>本页无后端，请求由浏览器直接发往你填写的 API 地址，Key 不会经过本站服务器。DeepSeek、豆包·方舟、Kimi 已支持浏览器直连；如果其他服务报「无法连接 / CORS」，把 API 地址换成你自己的转发代理即可，例如 Cloudflare Worker 暴露一个 <code>POST /v1/chat/completions</code>，转发时在服务端附加 Key，页面里的 Key 就可以留空。本地代理（localhost）同样可以免 Key 使用。</p>' +
+          '</details>' +
+          '<div class="p23-modal-msg" id="p23ModalMsg" role="status"></div>' +
+        '</div>' +
+        '<div class="p23-modal-foot">' +
+          '<button type="button" class="p23-text-btn" id="p23Clear">清除配置</button>' +
+          '<div class="p23-foot-right">' +
+            '<button type="button" class="p23-ghost-btn" id="p23Test">测试连接</button>' +
+            '<button type="button" class="p23-run-btn" id="p23Save"><span class="p23-btn-ico">✓</span><span>保存设置</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+  }
+
+  function injectHeroJump() {
+    var meta = qs(".p17-hero-meta");
+    if (!meta || byId("p23HeroJump")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "p23-hero-jump";
+    btn.id = "p23HeroJump";
+    btn.innerHTML = sparkSvg(14) + "<span>AI 研判</span>";
+    btn.addEventListener("click", function () {
+      var sec = byId("p23Ai");
+      if (!sec) return;
+      var topbar = qs(".topbar");
+      var offset = (topbar && topbar.offsetHeight ? topbar.offsetHeight : 60) + 12;
+      var y = sec.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - offset;
+      try { window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }
+      catch (e) { window.scrollTo(0, Math.max(0, y)); }
+    });
+    meta.appendChild(btn);
+  }
+
+  /* ---------- 状态与渲染 ---------- */
+  function updateStateUI() {
+    var el = byId("p23State");
+    var txt = byId("p23StateText");
+    var hint = byId("p23Hint");
+    if (!el || !txt) return;
+    var cfg = state.cfg || loadCfg();
+    el.classList.remove("is-on", "is-busy");
+    if (state.busy) {
+      el.classList.add("is-busy");
+      txt.textContent = "AI 研判中…";
+    } else if (cfgConfigured(cfg)) {
+      el.classList.add("is-on");
+      txt.textContent = "已配置 · " + providerName(cfg.provider) + " · " + cfg.model;
+    } else {
+      txt.textContent = "未配置 API";
+    }
+    if (hint) {
+      hint.textContent = cfgConfigured(cfg)
+        ? "数据仅发送到你配置的 " + endpointHost(cfg.endpoint) + " · Key 只存本机"
+        : "先点「API 设置」填入 Key，Key 只保存在本机浏览器";
+    }
+  }
+  function renderEmpty() {
+    var box = byId("p23Result");
+    if (!box) return;
+    box.removeAttribute("aria-busy");
+    box.innerHTML =
+      '<div class="p23-empty">' +
+        '<div class="p23-empty-ico">' + sparkSvg(22) + '</div>' +
+        '<div class="p23-empty-body">' +
+          '<b>还没有 AI 研判</b>' +
+          '<p>点击上方「AI 研判今日榜单」，约 5–20 秒返回结构化结论；研判结果只保存在当前浏览器。</p>' +
+          '<ul class="p23-empty-list">' +
+            '<li>今天能不能照执行单买</li>' +
+            '<li>Top3 逐只点评与风格风险</li>' +
+            '<li>明确执行结论：照买 / 减半 / 观望</li>' +
+            '<li>风险点与今日可执行动作</li>' +
+          '</ul>' +
+        '</div>' +
+      '</div>';
+  }
+  function renderLoading() {
+    var box = byId("p23Result");
+    if (!box) return;
+    var cfg = state.cfg || loadCfg();
+    box.setAttribute("aria-busy", "true");
+    box.innerHTML =
+      '<div class="p23-loading">' +
+        '<div class="p23-thinking">' +
+          '<span class="p23-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+          '<span>正在请求 ' + esc(providerName(cfg.provider) + " · " + cfg.model) + ' …</span>' +
+        '</div>' +
+        '<div class="p23-skel" aria-hidden="true"><i></i><i></i><i></i></div>' +
+        '<p class="p23-loading-note">AI 正在阅读 10 只候选基金、市场温度、指数行情与持仓摘要，通常需要 5–20 秒；可以点「停止」取消本次请求。</p>' +
+      '</div>';
+  }
+  function renderError(message, canRetry) {
+    var box = byId("p23Result");
+    if (!box) return;
+    box.removeAttribute("aria-busy");
+    box.innerHTML =
+      '<div class="p23-error">' +
+        warnSvg() +
+        '<div>' +
+          '<b>研判没有完成</b>' +
+          '<p>' + esc(message || "未知错误") + '</p>' +
+          '<div class="p23-error-actions">' +
+            '<button type="button" class="p23-ghost-btn" id="p23OpenSettings2">' + gearSvg() + '<span>检查 API 设置</span></button>' +
+            (canRetry ? '<button type="button" class="p23-ghost-btn" id="p23RetryBtn">重试一次</button>' : '') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    var b1 = byId("p23OpenSettings2");
+    if (b1) b1.addEventListener("click", openModal);
+    var b2 = byId("p23RetryBtn");
+    if (b2) b2.addEventListener("click", runJudge);
+  }
+  function renderStopped() {
+    var box = byId("p23Result");
+    if (!box) return;
+    box.removeAttribute("aria-busy");
+    box.innerHTML =
+      '<div class="p23-error" style="background:#f5f5f7;border-color:rgba(60,60,67,.10);color:#3a3a3c;">' +
+        warnSvg() +
+        '<div>' +
+          '<b>已停止本次研判</b>' +
+          '<p>请求已取消，没有消耗更多等待时间。需要时重新点「AI 研判今日榜单」即可。</p>' +
+          '<div class="p23-error-actions"><button type="button" class="p23-ghost-btn" id="p23RestartBtn">重新研判</button></div>' +
+        '</div>' +
+      '</div>';
+    var b = byId("p23RestartBtn");
+    if (b) b.addEventListener("click", runJudge);
+  }
+  function scoreColor(score) {
+    if (score >= 65) return "#1a9b4b";
+    if (score >= 45) return "#0071e3";
+    if (score >= 30) return "#ff9f0a";
+    return "#ff3b30";
+  }
+  function stanceTone(stance) {
+    if (stance === "乐观" || stance === "偏多") return "tone-good";
+    if (stance === "中性") return "tone-blue";
+    if (stance === "谨慎") return "tone-warn";
+    if (stance === "偏空") return "tone-bad";
+    return "tone-blue";
+  }
+  function execTone(exec) {
+    if (exec === "照执行单") return "tone-good";
+    if (exec === "只买前二") return "tone-blue";
+    if (exec === "减半执行") return "tone-warn";
+    if (exec === "观望") return "tone-warn";
+    if (exec === "暂缓") return "tone-bad";
+    return "tone-blue";
+  }
+  function pickTone(v) {
+    if (v === "看好") return "v-good";
+    if (v === "回避") return "v-bad";
+    return "v-mid";
+  }
+  function fmtClock(ts) {
+    try {
+      var d = new Date(ts);
+      function p(n) { return (n < 10 ? "0" : "") + n; }
+      return p(d.getHours()) + ":" + p(d.getMinutes());
+    } catch (e) { return ""; }
+  }
+  function renderJudgment(rec) {
+    var box = byId("p23Result");
+    if (!box || !rec || !rec.judgment) return;
+    var j = rec.judgment;
+    var payload = buildPayload();
+    var stale = !!(payload && rec.fingerprint && fingerprint(payload) !== rec.fingerprint);
+    var top10 = (payload && payload.top10) || [];
+    var codeToRank = {};
+    top10.forEach(function (t) { codeToRank[t.code] = t.rank; });
+
+    var ringStyle = "--p23-v:" + j.score + ";--p23-tone:" + scoreColor(j.score) + ";";
+    var picksHtml = "";
+    (j.topPicks || []).forEach(function (p, i) {
+      var rankNo = codeToRank[p.code] || (i + 1);
+      picksHtml +=
+        '<div class="p23-pick">' +
+          '<span class="p23-pick-no">' + rankNo + '</span>' +
+          '<div class="p23-pick-main">' +
+            '<div class="p23-pick-top">' +
+              '<span class="p23-pick-name">' + esc(p.name || "") + '</span>' +
+              '<span class="p23-pick-code">' + esc(p.code || "") + '</span>' +
+              '<span class="p23-pick-verdict ' + pickTone(p.verdict) + '">' + esc(p.verdict || "中性") + '</span>' +
+            '</div>' +
+            '<p class="p23-pick-comment">' + esc(p.comment || "—") + '</p>' +
+          '</div>' +
+        '</div>';
+    });
+    if (!picksHtml) picksHtml = '<div class="p23-pick"><div class="p23-pick-main"><p class="p23-pick-comment">模型没有返回逐只点评。</p></div></div>';
+
+    var risksHtml = "";
+    (j.risks || []).forEach(function (r) { risksHtml += "<li>" + esc(r) + "</li>"; });
+    var actionsHtml = "";
+    (j.actions || []).forEach(function (a) { actionsHtml += "<li>" + esc(a) + "</li>"; });
+
+    var metaParts = [];
+    metaParts.push("<span>" + esc(providerName(rec.provider) + " · " + (rec.model || "")) + "</span>");
+    metaParts.push("<span>" + esc(fmtClock(rec.at)) + " 生成</span>");
+    if (rec.durationMs) metaParts.push("<span>耗时 " + (rec.durationMs / 1000).toFixed(1) + " 秒</span>");
+    if (rec.tokens) metaParts.push("<span>" + esc(String(rec.tokens)) + " tokens</span>");
+
+    box.removeAttribute("aria-busy");
+    box.innerHTML =
+      '<div class="p23-loaded">' +
+        '<div class="p23-verdict">' +
+          '<div class="p23-ring" style="' + ringStyle + '" role="img" aria-label="AI 机会评分 ' + j.score + ' 分">' +
+            '<div class="p23-ring-in"><b>' + j.score + '</b><span>AI 机会分</span></div>' +
+          '</div>' +
+          '<div class="p23-verdict-main">' +
+            '<div class="p23-tags">' +
+              '<span class="p23-tag ' + stanceTone(j.stance) + '">' + esc(j.stance) + '</span>' +
+              '<span class="p23-tag ' + execTone(j.execution) + '">执行结论 · ' + esc(j.execution) + '</span>' +
+              '<span class="p23-tag tone-ghost">把握度 ' + j.confidence + '%</span>' +
+            '</div>' +
+            '<div class="p23-summary">' + esc(j.summary) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p23-views">' +
+          '<div class="p23-view"><div class="p23-view-h">市场与结构判断</div><p>' + esc(j.marketView) + '</p></div>' +
+          '<div class="p23-view is-reason"><div class="p23-view-h">为什么这样执行</div><p>' + esc(j.executionReason) + '</p></div>' +
+        '</div>' +
+        '<div class="p23-block-h"><span>TOP 3 逐只点评</span><span>综合评分 + 风格位置</span></div>' +
+        '<div class="p23-picks">' + picksHtml + '</div>' +
+        '<div class="p23-two">' +
+          '<div class="p23-two-box"><h4>主要风险</h4><ul>' + risksHtml + '</ul></div>' +
+          '<div class="p23-two-box is-actions"><h4>今日行动</h4><ul>' + actionsHtml + '</ul></div>' +
+        '</div>' +
+        '<div class="p23-meta">' + metaParts.join("<span>·</span>") +
+          '<span class="p23-stale" id="p23Stale"' + (stale ? "" : " hidden") + '>榜单数据已变化，建议重新研判</span>' +
+        '</div>' +
+        '<div class="p23-disclaimer">' + esc(j.disclaimer || "AI 观点仅供参考，不构成投资建议。") + ' 大模型可能出错，请结合自身风险承受能力判断；基金有风险，投资需谨慎。</div>' +
+      '</div>';
+  }
+  function renderResult() {
+    if (state.last && state.last.judgment) renderJudgment(state.last);
+    else renderEmpty();
+  }
+  function refreshStale() {
+    var el = byId("p23Stale");
+    if (!el || !state.last) return;
+    var payload = buildPayload();
+    if (!payload) return;
+    if (state.last.fingerprint && fingerprint(payload) !== state.last.fingerprint) el.hidden = false;
+    else el.hidden = true;
+  }
+  function renderChat() {
+    var box = byId("p23Chat");
+    if (!box) return;
+    var html = "";
+    state.chat.slice(-8).forEach(function (m) {
+      if (!m || !m.content) return;
+      var cls = m.role === "user" ? "is-user" : (m.error ? "is-ai is-error" : "is-ai");
+      html += '<div class="p23-msg ' + cls + '">' + esc(m.content) + '</div>';
+    });
+    if (state.chatBusy) html += '<div class="p23-msg is-ai is-pending">AI 正在思考</div>';
+    box.innerHTML = html;
+  }
+  function updateBusyUI() {
+    var runBtn = byId("p23RunBtn");
+    var runLabel = byId("p23RunLabel");
+    var stopBtn = byId("p23StopBtn");
+    var askBtn = byId("p23AskBtn");
+    var quick = byId("p23Quick");
+    if (runBtn) {
+      runBtn.disabled = state.busy || state.chatBusy;
+      runBtn.classList.toggle("is-loading", state.busy);
+    }
+    if (runLabel) runLabel.textContent = state.busy ? "AI 思考中…" : "AI 研判今日榜单";
+    if (stopBtn) stopBtn.hidden = !state.busy;
+    if (askBtn) askBtn.disabled = state.chatBusy;
+    if (quick) {
+      Array.prototype.forEach.call(quick.querySelectorAll("button"), function (b) { b.disabled = state.chatBusy; });
+    }
+    updateStateUI();
+  }
+
+  /* ---------- 研判主流程 ---------- */
+  async function runJudge() {
+    if (state.busy) return;
+    var cfg = state.cfg || loadCfg();
+    if (!cfgConfigured(cfg)) {
+      openModal();
+      setModalMsg("请先填写 API Key 并保存，然后再开始 AI 研判。", "err");
+      return;
+    }
+    var payload = buildPayload();
+    if (!payload || !payload.top10 || !payload.top10.length) {
+      renderError("榜单数据还没准备好，请稍等页面完成计算后再试。", true);
+      return;
+    }
+    var ctrl = null;
+    try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    state.busy = true;
+    state.abort = ctrl;
+    updateBusyUI();
+    renderLoading();
+    var started = Date.now();
+    try {
+      var res = await apiCall(buildJudgeMessages(payload), {
+        maxTokens: 1600,
+        temperature: 0.3,
+        timeout: 75000,
+        signal: ctrl ? ctrl.signal : undefined,
+        config: cfg
+      });
+      var obj = extractJson(res.content);
+      var judgment = normalizeJudgment(obj, payload);
+      var usage = res.usage && isFinite(res.usage.total_tokens) ? Number(res.usage.total_tokens) : 0;
+      state.last = {
+        at: Date.now(),
+        provider: cfg.provider,
+        model: res.model || cfg.model,
+        endpointHost: endpointHost(cfg.endpoint),
+        durationMs: Date.now() - started,
+        tokens: usage,
+        fingerprint: fingerprint(payload),
+        judgment: judgment
+      };
+      state.chat = [];
+      writeLS(LAST_KEY, state.last);
+      writeLS(CHAT_KEY, []);
+      renderJudgment(state.last);
+      renderChat();
+    } catch (err) {
+      if (err && err.aborted) {
+        renderStopped();
+      } else {
+        var msg = (err && err.message) ? err.message : "请求失败，请稍后重试。";
+        renderError(msg, true);
+      }
+    } finally {
+      state.busy = false;
+      state.abort = null;
+      updateBusyUI();
+    }
+  }
+  function stopJudge() {
+    if (state.abort) {
+      try { state.abort.abort(); } catch (e) {}
+    }
+  }
+
+  /* ---------- 追问流程 ---------- */
+  async function askQuestion(q) {
+    var question = String(q == null ? "" : q).trim();
+    if (!question || state.chatBusy) return;
+    var cfg = state.cfg || loadCfg();
+    if (!cfgConfigured(cfg)) {
+      openModal();
+      setModalMsg("请先配置并保存 API 后再向 AI 追问。", "err");
+      return;
+    }
+    if (!state.last || !state.last.judgment) {
+      state.chat.push({ role: "user", content: question });
+      state.chat.push({ role: "assistant", content: "我还不知道今天的研判结论。请先点上方「AI 研判今日榜单」，拿到结果后再追问，我会结合数据回答。", error: false });
+      trimChat();
+      writeLS(CHAT_KEY, state.chat);
+      renderChat();
+      return;
+    }
+    var input = byId("p23AskInput");
+    if (input) input.value = "";
+    state.chat.push({ role: "user", content: question });
+    trimChat();
+    state.chatBusy = true;
+    renderChat();
+    updateBusyUI();
+    try {
+      var res = await apiCall(buildChatMessages(question), {
+        maxTokens: 500,
+        temperature: 0.4,
+        timeout: 45000,
+        config: cfg
+      });
+      state.chat.push({ role: "assistant", content: cleanText(res.content, 900) || "AI 没有返回内容，请再问一次。" });
+      trimChat();
+      writeLS(CHAT_KEY, state.chat);
+    } catch (err) {
+      var msg = (err && err.aborted) ? "已取消本次回答。" : ((err && err.message) ? err.message : "请求失败，请稍后重试。");
+      state.chat.push({ role: "assistant", content: "这次没回答成功：" + msg, error: true });
+    } finally {
+      state.chatBusy = false;
+      renderChat();
+      updateBusyUI();
+    }
+  }
+  function trimChat() {
+    if (state.chat.length > MAX_CHAT_STORE) state.chat = state.chat.slice(state.chat.length - MAX_CHAT_STORE);
+  }
+
+  /* ---------- 设置弹层 ---------- */
+  function setModalMsg(text, tone) {
+    var el = byId("p23ModalMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "p23-modal-msg" + (tone === "ok" ? " is-ok" : (tone === "err" ? " is-err" : (tone === "busy" ? " is-busy" : "")));
+  }
+  function currentProviderFromUI() {
+    var active = qs("#p23Providers .p23-provider.is-on");
+    return active ? active.getAttribute("data-p") : "deepseek";
+  }
+  function syncProviderUI(p) {
+    var wrap = byId("p23Providers");
+    if (wrap) {
+      Array.prototype.forEach.call(wrap.querySelectorAll(".p23-provider"), function (b) {
+        b.classList.toggle("is-on", b.getAttribute("data-p") === p);
+      });
+    }
+    var tip = byId("p23ProviderTip");
+    if (tip) tip.textContent = (PROVIDERS[p] && PROVIDERS[p].tip) || "";
+    var keyEl = byId("p23Key");
+    if (keyEl) keyEl.placeholder = (PROVIDERS[p] && PROVIDERS[p].keyHint) || "sk-...";
+  }
+  function openModal() {
+    var modal = byId("p23Modal");
+    if (!modal) return;
+    var cfg = state.cfg || loadCfg();
+    var p = PROVIDERS[cfg.provider] ? cfg.provider : "deepseek";
+    var ep = byId("p23Endpoint");
+    var md = byId("p23Model");
+    var key = byId("p23Key");
+    if (ep) ep.value = cfg.endpoint || "";
+    if (md) md.value = cfg.model || "";
+    if (key) { key.value = cfg.key || ""; key.type = "password"; }
+    var eye = byId("p23Eye");
+    if (eye) eye.textContent = "显示";
+    syncProviderUI(p);
+    setModalMsg("", "");
+    modal.hidden = false;
+  }
+  function closeModal() {
+    var modal = byId("p23Modal");
+    if (modal) modal.hidden = true;
+  }
+  function readFormCfg() {
+    var p = currentProviderFromUI();
+    return {
+      provider: p,
+      endpoint: (byId("p23Endpoint") && byId("p23Endpoint").value || "").trim(),
+      model: (byId("p23Model") && byId("p23Model").value || "").trim(),
+      key: (byId("p23Key") && byId("p23Key").value || "").trim()
+    };
+  }
+  function validateFormCfg(cfg) {
+    if (!cfg.endpoint) return "请填写 API 地址。";
+    if (!/^https?:\/\//i.test(normalizeEndpoint(cfg.endpoint))) return "API 地址需要以 http:// 或 https:// 开头。";
+    if (!cfg.model) return "请填写模型名。";
+    if (!cfg.key && cfg.provider !== "custom" && !isLocalEndpoint(cfg.endpoint)) {
+      return "请填写 API Key（自定义代理或本地地址可留空）。";
+    }
+    return "";
+  }
+  function handleSave() {
+    var cfg = readFormCfg();
+    var err = validateFormCfg(cfg);
+    if (err) { setModalMsg(err, "err"); return; }
+    saveCfg(cfg);
+    closeModal();
+    updateBusyUI();
+    renderResult();
+    var hint = byId("p23Hint");
+    if (hint) {
+      hint.textContent = "已保存配置 · " + providerName(cfg.provider) + " · " + cfg.model + "，点击「AI 研判今日榜单」开始";
+      setTimeout(updateStateUI, 3500);
+    }
+  }
+  async function handleTest() {
+    if (state.testBusy) return;
+    var cfg = readFormCfg();
+    var err = validateFormCfg(cfg);
+    if (err) { setModalMsg(err, "err"); return; }
+    state.testBusy = true;
+    var testBtn = byId("p23Test");
+    var saveBtn = byId("p23Save");
+    if (testBtn) { testBtn.disabled = true; testBtn.textContent = "测试中…"; }
+    if (saveBtn) saveBtn.disabled = true;
+    setModalMsg("正在向接口发送一条最小测试请求…", "busy");
+    var t0 = Date.now();
+    try {
+      var res = await apiCall([
+        { role: "system", content: "你是连接测试助手，只回复用户要求的内容。" },
+        { role: "user", content: "请只回复：OK" }
+      ], { config: cfg, maxTokens: 32, temperature: 0, timeout: 30000 });
+      var reply = cleanText(res.content, 40);
+      setModalMsg("连接成功（" + ((Date.now() - t0) / 1000).toFixed(1) + " 秒）· 模型回复：" + reply + "。可以点「保存设置」了。", "ok");
+    } catch (e) {
+      setModalMsg("测试失败：" + ((e && e.message) ? e.message : "未知错误"), "err");
+    } finally {
+      state.testBusy = false;
+      if (testBtn) { testBtn.disabled = false; testBtn.textContent = "测试连接"; }
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  }
+  function handleClear() {
+    var ok = true;
+    try { ok = window.confirm("确定清除本机保存的 AI API 配置、研判结果和追问记录吗？此操作不会影响持仓与交易流水。"); }
+    catch (e) { ok = true; }
+    if (!ok) return;
+    removeLS(CFG_KEY);
+    removeLS(LAST_KEY);
+    removeLS(CHAT_KEY);
+    state.cfg = loadCfg();
+    state.last = null;
+    state.chat = [];
+    closeModal();
+    updateBusyUI();
+    renderResult();
+    renderChat();
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function bindEvents() {
+    var runBtn = byId("p23RunBtn");
+    if (runBtn) runBtn.addEventListener("click", runJudge);
+    var stopBtn = byId("p23StopBtn");
+    if (stopBtn) stopBtn.addEventListener("click", stopJudge);
+    var openBtn = byId("p23OpenSettings");
+    if (openBtn) openBtn.addEventListener("click", openModal);
+
+    var quick = byId("p23Quick");
+    if (quick) {
+      quick.addEventListener("click", function (e) {
+        var t = e.target;
+        while (t && t !== quick && !(t.getAttribute && t.getAttribute("data-q"))) t = t.parentNode;
+        if (t && t !== quick && t.getAttribute) askQuestion(t.getAttribute("data-q"));
+      });
+    }
+    var askBtn = byId("p23AskBtn");
+    if (askBtn) {
+      askBtn.addEventListener("click", function () {
+        var input = byId("p23AskInput");
+        if (input) askQuestion(input.value);
+      });
+    }
+    var askInput = byId("p23AskInput");
+    if (askInput) {
+      askInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          askQuestion(askInput.value);
+        }
+      });
+    }
+
+    var modal = byId("p23Modal");
+    if (modal) {
+      var closeBtn = byId("p23ModalClose");
+      var backdrop = byId("p23ModalBackdrop");
+      if (closeBtn) closeBtn.addEventListener("click", closeModal);
+      if (backdrop) backdrop.addEventListener("click", closeModal);
+      var providers = byId("p23Providers");
+      if (providers) {
+        providers.addEventListener("click", function (e) {
+          var t = e.target;
+          while (t && t !== providers && !(t.getAttribute && t.getAttribute("data-p"))) t = t.parentNode;
+          if (!t || t === providers || !t.getAttribute) return;
+          var p = t.getAttribute("data-p");
+          if (!PROVIDERS[p]) return;
+          syncProviderUI(p);
+          if (p !== "custom") {
+            var ep = byId("p23Endpoint");
+            var md = byId("p23Model");
+            if (ep) ep.value = PROVIDERS[p].endpoint;
+            if (md) md.value = PROVIDERS[p].model;
+          }
+          setModalMsg("", "");
+        });
+      }
+      var eye = byId("p23Eye");
+      if (eye) {
+        eye.addEventListener("click", function () {
+          var key = byId("p23Key");
+          if (!key) return;
+          if (key.type === "password") { key.type = "text"; eye.textContent = "隐藏"; }
+          else { key.type = "password"; eye.textContent = "显示"; }
+        });
+      }
+      var saveBtn = byId("p23Save");
+      if (saveBtn) saveBtn.addEventListener("click", handleSave);
+      var testBtn = byId("p23Test");
+      if (testBtn) testBtn.addEventListener("click", handleTest);
+      var clearBtn = byId("p23Clear");
+      if (clearBtn) clearBtn.addEventListener("click", handleClear);
+    }
+    document.addEventListener("keydown", function (e) {
+      var m = byId("p23Modal");
+      if (!m || m.hidden) return;
+      if (e.key === "Escape") closeModal();
+    });
+  }
+
+  /* ---------- 初始化 ---------- */
+  function init() {
+    if (state.initialized) return;
+    state.initialized = true;
+    try {
+      state.cfg = loadCfg();
+      var savedLast = readLS(LAST_KEY);
+      if (savedLast && savedLast.judgment && typeof savedLast.judgment === "object") {
+        var sp = Array.isArray(savedLast.judgment.topPicks) ? savedLast.judgment.topPicks : [];
+        savedLast.judgment = normalizeJudgment(savedLast.judgment, {
+          top10: sp.map(function (p) { return { code: p.code, name: p.name }; })
+        });
+        state.last = savedLast;
+      }
+      var savedChat = readLS(CHAT_KEY);
+      if (Array.isArray(savedChat)) {
+        state.chat = savedChat.filter(function (m) { return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && !m.error; }).slice(-MAX_CHAT_STORE);
+        if (state.chat.length && state.chat[state.chat.length - 1].role === "user") state.chat.pop();
+      }
+    } catch (e) {
+      state.cfg = defaultCfg();
+      state.last = null;
+      state.chat = [];
+    }
+    ensureSection();
+    injectHeroJump();
+    bindEvents();
+    updateBusyUI();
+    renderResult();
+    renderChat();
+
+    document.addEventListener("fund50:render", function () { refreshStale(); });
+    document.addEventListener("fund50:quotes", function () { refreshStale(); });
+  }
+
+  window.FUND50_AI = {
+    openSettings: openModal,
+    run: runJudge,
+    last: function () { return state.last; },
+    getConfig: function () {
+      var c = state.cfg || loadCfg();
+      return { provider: c.provider, endpoint: c.endpoint, model: c.model, hasKey: !!c.key };
+    },
+    setConfig: function (c) {
+      var merged = sanitizeCfg(c);
+      saveCfg(merged);
+      updateBusyUI();
+      renderResult();
+    }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
 </script>
 </body>
