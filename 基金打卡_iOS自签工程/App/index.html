@@ -13987,22 +13987,49 @@ window.FUND50 = { version: 2, state, FUNDS, TICKER, SNAPSHOT, calcAllocation, es
       }).join("");
     }
     if (typeof ch.text === "string") return ch.text;
-    if (typeof msg.reasoning_content === "string") return msg.reasoning_content;
+    /* 不把 reasoning_content 当作正文：推理模型的思考过程不是最终答案 */
     return "";
+  }
+  function tryParseJson(s) {
+    try { return { ok: true, value: JSON.parse(s) }; } catch (e) { return { ok: false }; }
   }
   function extractJson(text) {
     var t = String(text || "").trim();
     if (!t) throw new Error("AI 返回内容为空，请重试或换一个模型。");
-    t = t.replace(/^\uFEFF/, "");
+    t = t.replace(/^\uFEFF/, "").replace(/[\u200B-\u200D\uFEFF]/g, "");
+    t = t.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").trim();
     var fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
     if (fence && fence[1]) t = fence[1].trim();
-    try { return JSON.parse(t); } catch (e) {}
-    var start = t.indexOf("{");
-    var end = t.lastIndexOf("}");
-    if (start >= 0 && end > start) {
-      try { return JSON.parse(t.slice(start, end + 1)); } catch (e2) {}
+    var first = tryParseJson(t);
+    if (first.ok) return first.value;
+
+    /* 字符串/括号感知地扫描每个平衡的 { ... } 对象，跳过前后说明文字 */
+    for (var start = t.indexOf("{"); start >= 0; start = t.indexOf("{", start + 1)) {
+      var depth = 0, inStr = false, esc = false;
+      for (var i = start; i < t.length; i++) {
+        var c = t.charAt(i);
+        if (inStr) {
+          if (esc) esc = false;
+          else if (c === "\\") esc = true;
+          else if (c === '"') inStr = false;
+          continue;
+        }
+        if (c === '"') inStr = true;
+        else if (c === "{") depth++;
+        else if (c === "}") {
+          depth--;
+          if (depth === 0) {
+            var slice = t.slice(start, i + 1);
+            var parsed = tryParseJson(slice);
+            if (parsed.ok) return parsed.value;
+            var fixed = tryParseJson(slice.replace(/,\s*([}\]])/g, "$1"));
+            if (fixed.ok) return fixed.value;
+            break;
+          }
+        }
+      }
     }
-    throw new Error("AI 返回的不是合法 JSON，未能解析研判结果。请重试一次，或换用指令遵循更强的模型。");
+    throw new Error("AI 返回的不是完整合法 JSON（可能被截断或夹带了说明文字），未能解析研判结果。请重试一次；若仍失败，请换用指令遵循更强的模型。");
   }
   function normalizeJudgment(obj, payload) {
     var o = (obj && typeof obj === "object") ? obj : {};
@@ -14158,7 +14185,13 @@ window.FUND50 = { version: 2, state, FUNDS, TICKER, SNAPSHOT, calcAllocation, es
       }
       var content = extractContent(data);
       if (!content || !String(content).trim()) {
-        var finish = data && data.choices && data.choices[0] && data.choices[0].finish_reason;
+        var choice = data && data.choices && data.choices[0];
+        var finish = choice && choice.finish_reason;
+        var m0 = (choice && choice.message) || {};
+        var hasReasoning = typeof m0.reasoning_content === "string" && !!m0.reasoning_content.trim();
+        if (finish === "length" && hasReasoning) {
+          throw new Error("模型把输出上限都用在了思考过程上（finish_reason=length），还没生成最终正文。请重试一次；若仍失败，请换用非推理模型或降低推理强度。");
+        }
         throw new Error("接口返回内容为空" + (finish ? "（finish_reason=" + finish + "）" : "") + "。请检查模型名，或换一个支持对话补全的模型。");
       }
       return {
@@ -14616,9 +14649,9 @@ window.FUND50 = { version: 2, state, FUNDS, TICKER, SNAPSHOT, calcAllocation, es
     var started = Date.now();
     try {
       var res = await apiCall(buildJudgeMessages(payload), {
-        maxTokens: 1600,
+        maxTokens: 4096,
         temperature: 0.3,
-        timeout: 75000,
+        timeout: 100000,
         signal: ctrl ? ctrl.signal : undefined,
         config: cfg
       });
@@ -14686,9 +14719,9 @@ window.FUND50 = { version: 2, state, FUNDS, TICKER, SNAPSHOT, calcAllocation, es
     updateBusyUI();
     try {
       var res = await apiCall(buildChatMessages(question), {
-        maxTokens: 500,
+        maxTokens: 2048,
         temperature: 0.4,
-        timeout: 45000,
+        timeout: 60000,
         config: cfg
       });
       state.chat.push({ role: "assistant", content: cleanText(res.content, 900) || "AI 没有返回内容，请再问一次。" });
@@ -14799,7 +14832,7 @@ window.FUND50 = { version: 2, state, FUNDS, TICKER, SNAPSHOT, calcAllocation, es
       var res = await apiCall([
         { role: "system", content: "你是连接测试助手，只回复用户要求的内容。" },
         { role: "user", content: "请只回复：OK" }
-      ], { config: cfg, maxTokens: 32, temperature: 0, timeout: 30000 });
+      ], { config: cfg, maxTokens: 512, temperature: 0, timeout: 45000 });
       var reply = cleanText(res.content, 40);
       setModalMsg("连接成功（" + ((Date.now() - t0) / 1000).toFixed(1) + " 秒）· 模型回复：" + reply + "。可以点「保存设置」了。", "ok");
     } catch (e) {
