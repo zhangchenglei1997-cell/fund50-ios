@@ -17,5 +17,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Fund50App-unsigned-ipa
-          path: Fund50App-unsigned.ipa
+          path: 基金打卡_iOS自签工程/Fund50App-unsigned.ipa
           if-no-files-found: error
