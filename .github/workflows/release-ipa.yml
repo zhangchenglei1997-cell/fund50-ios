@@ -1,0 +1,24 @@
+name: Release IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build unsigned IPA
+        run: bash "基金打卡_iOS自签工程/build_unsigned_ipa.sh"
+
+      - name: Publish release with IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ipa-latest --yes --cleanup-tag || true
+          gh release create ipa-latest "基金打卡_iOS自签工程/Fund50App-unsigned.ipa#Fund50App-unsigned.ipa" --title "Fund50App-unsigned-ipa" --notes "Unsigned IPA for sideloading"
