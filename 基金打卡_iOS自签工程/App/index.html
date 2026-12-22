@@ -7564,6 +7564,491 @@ body.p17-motion .p14-item.is-active svg {
   #p23Ai *,
   .p23-modal *{ animation:none !important; transition:none !important; }
 }
+
+/* ===== p24_ai_holdings ===== */
+/* ==========================================================================
+ * p24_ai_holdings · AI 导入持仓截图
+ * 延续苹果风：胶囊按钮、毛玻璃弹层、圆角卡片；移动端输入字号 16px 防缩放。
+ * 选择器均以 p24 前缀命名，避免与既有模块冲突。
+ * ========================================================================== */
+
+#holdings .p24-hold-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+#holdings .p24-import-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:38px;
+  padding:8px 15px;
+  border:1px solid rgba(0,113,227,.20);
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(10,132,255,.11),rgba(94,92,230,.11));
+  color:#0b63c9;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+  line-height:1;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:0 1px 2px rgba(0,0,0,.025),0 6px 18px rgba(0,113,227,.08);
+  transition:transform .18s cubic-bezier(.22,.82,.28,1),background .18s cubic-bezier(.22,.82,.28,1),box-shadow .18s cubic-bezier(.22,.82,.28,1);
+}
+#holdings .p24-import-btn svg{ width:14px; height:14px; flex:none; }
+#holdings .p24-import-btn:hover{ background:linear-gradient(135deg,rgba(10,132,255,.17),rgba(94,92,230,.17)); box-shadow:0 6px 18px rgba(0,113,227,.15); }
+#holdings .p24-import-btn:active{ transform:scale(.96); }
+
+/* ===== 弹层 ===== */
+.p24-modal{
+  --p24-ink:#1d1d1f;
+  --p24-ink2:#3a3a3c;
+  --p24-muted:#86868b;
+  --p24-line:rgba(60,60,67,.12);
+  --p24-line2:rgba(60,60,67,.08);
+  --p24-blue:#0071e3;
+  --p24-blue2:#0a84ff;
+  --p24-indigo:#5e5ce6;
+  --p24-green:#1a9b4b;
+  --p24-red:#ff3b30;
+  --p24-gold:#ff9f0a;
+  --p24-ease:cubic-bezier(.22,.82,.28,1);
+  --p24-spring:cubic-bezier(.34,1.3,.5,1);
+  position:fixed;
+  inset:0;
+  z-index:1020;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  color:var(--p24-ink);
+  -webkit-tap-highlight-color:transparent;
+}
+.p24-modal[hidden]{ display:none !important; }
+.p24-modal-backdrop{
+  position:absolute;
+  inset:0;
+  background:rgba(20,20,24,.36);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  animation:p24-fade .2s ease both;
+}
+.p24-modal-card{
+  position:relative;
+  width:min(660px,100%);
+  max-height:min(90vh,820px);
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+  border-radius:26px;
+  box-shadow:0 24px 70px rgba(0,0,0,.24),0 1px 0 rgba(255,255,255,.7) inset;
+  overflow:hidden;
+  animation:p24-pop .34s var(--p24-spring) both;
+}
+.p24-modal-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding:20px 20px 12px;
+  flex:none;
+}
+.p24-modal-head h3{
+  margin:0;
+  font-size:19px;
+  line-height:1.25;
+  font-weight:700;
+  letter-spacing:-.02em;
+  color:var(--p24-ink);
+}
+.p24-modal-head p{
+  margin:4px 0 0;
+  font-size:12px;
+  line-height:1.5;
+  color:var(--p24-muted);
+}
+.p24-modal-x{
+  width:34px;
+  height:34px;
+  flex:none;
+  border:0;
+  border-radius:50%;
+  background:#f2f2f7;
+  color:#6e6e73;
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:background .16s var(--p24-ease),transform .16s var(--p24-ease);
+}
+.p24-modal-x:hover{ background:#e8e8ed; color:#1d1d1f; }
+.p24-modal-x:active{ transform:scale(.93); }
+.p24-modal-body{
+  padding:4px 20px 10px;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  flex:1 1 auto;
+  min-height:0;
+}
+.p24-modal-foot{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:12px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--p24-line2);
+  background:rgba(255,255,255,.92);
+  flex:none;
+}
+.p24-foot-spacer{ flex:1 1 auto; }
+
+.p24-ghost-btn,
+.p24-run-btn,
+.p24-pick-btn{
+  font-family:inherit;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.p24-ghost-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:40px;
+  padding:9px 15px;
+  border:1px solid var(--p24-line);
+  border-radius:999px;
+  background:#fff;
+  color:var(--p24-ink);
+  font-size:13px;
+  font-weight:600;
+  line-height:1;
+  transition:transform .18s var(--p24-ease),background .18s var(--p24-ease),border-color .18s var(--p24-ease);
+}
+.p24-ghost-btn:hover{ background:#f5f5f7; border-color:rgba(60,60,67,.18); }
+.p24-ghost-btn:active{ transform:scale(.96); }
+.p24-ghost-btn:disabled{ opacity:.45; cursor:not-allowed; }
+.p24-ghost-btn[hidden]{ display:none !important; }
+
+.p24-run-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:40px;
+  padding:9px 18px;
+  border:0;
+  border-radius:999px;
+  background:linear-gradient(135deg,#0a84ff 0%,#0071e3 48%,#5e5ce6 100%);
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.1;
+  box-shadow:0 8px 22px rgba(0,113,227,.28),0 1px 0 rgba(255,255,255,.25) inset;
+  transition:transform .18s var(--p24-ease),box-shadow .18s var(--p24-ease),filter .18s var(--p24-ease);
+}
+.p24-run-btn:hover{ filter:brightness(1.04); box-shadow:0 10px 26px rgba(0,113,227,.34); }
+.p24-run-btn:active{ transform:scale(.97); }
+.p24-run-btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; filter:none; box-shadow:none; }
+.p24-run-btn[hidden]{ display:none !important; }
+
+/* ===== 上传区 ===== */
+.p24-upload{
+  border:1.5px dashed rgba(0,113,227,.27);
+  border-radius:20px;
+  background:linear-gradient(180deg,#fbfcff,#f6f8fc);
+  padding:16px;
+  margin-bottom:12px;
+  transition:border-color .18s var(--p24-ease),background .18s var(--p24-ease);
+}
+.p24-upload.is-drag{ border-color:var(--p24-blue); background:#eef5ff; }
+.p24-upload-empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:14px 8px;
+  text-align:center;
+}
+.p24-upload-ico{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(10,132,255,.14),rgba(94,92,230,.14));
+  color:#0b63c9;
+  margin-bottom:2px;
+}
+.p24-upload-ico svg{ width:22px; height:22px; }
+.p24-upload-empty b{ font-size:14px; font-weight:700; color:var(--p24-ink); }
+.p24-upload-empty span{ max-width:420px; font-size:12px; line-height:1.55; color:var(--p24-muted); }
+.p24-pick-btn{
+  margin-top:4px;
+  min-height:40px;
+  padding:9px 18px;
+  border:0;
+  border-radius:999px;
+  background:#fff;
+  color:#0b63c9;
+  font-size:13px;
+  font-weight:700;
+  border:1px solid rgba(0,113,227,.20);
+  box-shadow:0 4px 12px rgba(0,113,227,.08);
+  transition:transform .18s var(--p24-ease),background .18s var(--p24-ease);
+}
+.p24-pick-btn:hover{ background:#f4f8ff; }
+.p24-pick-btn:active{ transform:scale(.96); }
+.p24-preview-wrap{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+}
+.p24-preview-wrap[hidden]{ display:none !important; }
+.p24-preview-wrap img{
+  width:112px;
+  height:144px;
+  flex:none;
+  object-fit:cover;
+  object-position:top center;
+  border-radius:12px;
+  border:1px solid var(--p24-line);
+  background:#f5f5f7;
+  box-shadow:0 4px 12px rgba(0,0,0,.06);
+}
+.p24-preview-side{
+  min-width:0;
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.p24-preview-side b{
+  font-size:13px;
+  font-weight:700;
+  color:var(--p24-ink);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.p24-preview-side span{ font-size:12px; color:var(--p24-muted); }
+.p24-preview-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+.p24-preview-actions .p24-ghost-btn{ min-height:34px; padding:7px 12px; font-size:12px; }
+/* 识别完成后收起预览图，把空间留给可编辑的识别结果 */
+.p24-modal.has-review .p24-upload{ padding:10px 12px; margin-bottom:10px; }
+.p24-modal.has-review .p24-preview-wrap img{ width:64px; height:78px; border-radius:10px; }
+.p24-modal.has-review .p24-preview-side span{ display:none; }
+.p24-modal.has-review .p24-preview-actions{ margin-top:2px; }
+
+.p24-field{ margin:0 0 10px; }
+.p24-field label{ display:block; margin-bottom:5px; font-size:11.5px; font-weight:700; color:var(--p24-muted); }
+.p24-field input{
+  width:100%;
+  min-height:42px;
+  padding:10px 13px;
+  border:1px solid var(--p24-line);
+  border-radius:12px;
+  background:#fbfbfd;
+  color:var(--p24-ink);
+  font-family:inherit;
+  font-size:14px;
+  outline:none;
+  transition:border-color .16s var(--p24-ease),background .16s var(--p24-ease),box-shadow .16s var(--p24-ease);
+}
+.p24-field input:focus{ border-color:rgba(0,113,227,.55); background:#fff; box-shadow:0 0 0 3px rgba(0,113,227,.10); }
+.p24-tip{
+  padding:10px 12px;
+  border-radius:12px;
+  background:#f5f5f7;
+  color:#6e6e73;
+  font-size:11.5px;
+  line-height:1.6;
+}
+.p24-msg{
+  min-height:0;
+  margin-top:9px;
+  font-size:12px;
+  line-height:1.5;
+  color:var(--p24-muted);
+}
+.p24-msg:empty{ display:none; }
+.p24-msg.is-ok{ color:#147a3b; font-weight:600; }
+.p24-msg.is-err{ color:#c9241b; font-weight:600; }
+.p24-msg.is-busy{ color:#0b63c9; font-weight:600; }
+
+/* ===== 识别预览 ===== */
+.p24-review{
+  margin-top:14px;
+  border-top:1px solid var(--p24-line2);
+  padding-top:14px;
+}
+.p24-review[hidden]{ display:none !important; }
+.p24-review-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.p24-review-head b{ font-size:15px; font-weight:700; color:var(--p24-ink); }
+.p24-review-head span{ margin-left:8px; font-size:12px; color:var(--p24-muted); }
+.p24-mini-check{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--p24-ink2);
+  cursor:pointer;
+}
+.p24-mini-check input{ width:16px; height:16px; accent-color:var(--p24-blue); }
+.p24-rows{ display:flex; flex-direction:column; gap:10px; }
+.p24-row{
+  border:1px solid var(--p24-line);
+  border-radius:16px;
+  padding:12px;
+  background:#fbfbfd;
+  transition:border-color .16s var(--p24-ease),background .16s var(--p24-ease);
+}
+.p24-row.is-invalid{ border-color:rgba(255,59,48,.5); background:#fff8f7; }
+.p24-row-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:9px;
+}
+.p24-row-title{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--p24-ink2);
+  cursor:pointer;
+}
+.p24-row-title input{ width:17px; height:17px; accent-color:var(--p24-blue); }
+.p24-row-del{
+  border:0;
+  background:transparent;
+  color:#c9241b;
+  font-size:12px;
+  font-weight:600;
+  padding:4px 6px;
+  cursor:pointer;
+  border-radius:8px;
+}
+.p24-row-del:hover{ background:rgba(255,59,48,.08); }
+.p24-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px 10px;
+}
+.p24-f{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.p24-f-wide{ grid-column:1 / -1; }
+.p24-f span{ font-size:10.5px; font-weight:700; color:var(--p24-muted); }
+.p24-f input,
+.p24-f select{
+  width:100%;
+  min-height:38px;
+  padding:8px 10px;
+  border:1px solid var(--p24-line);
+  border-radius:10px;
+  background:#fff;
+  color:var(--p24-ink);
+  font-family:inherit;
+  font-size:13px;
+  outline:none;
+  min-width:0;
+}
+.p24-f input:focus,
+.p24-f select:focus{ border-color:rgba(0,113,227,.55); box-shadow:0 0 0 3px rgba(0,113,227,.10); }
+.p24-row-meta{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:8px;
+  font-size:11px;
+  color:var(--p24-muted);
+  line-height:1.45;
+}
+.p24-pill{
+  display:inline-flex;
+  align-items:center;
+  padding:2px 7px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:700;
+  background:#eef3ff;
+  color:#0b63c9;
+  white-space:nowrap;
+}
+.p24-pill.is-warn{ background:#fff4e5; color:#a55b00; }
+.p24-pill.is-custom{ background:#f0edff; color:#4b45b8; }
+.p24-pill.is-ok{ background:#eaf7f0; color:#147a3b; }
+.p24-options{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:#f5f5f7;
+  font-size:12px;
+  color:var(--p24-ink2);
+}
+.p24-options label{ display:flex; align-items:center; gap:7px; cursor:pointer; }
+.p24-options input{ width:16px; height:16px; accent-color:var(--p24-blue); }
+
+@keyframes p24-fade{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes p24-pop{ from{ opacity:0; transform:translateY(14px) scale(.97); } to{ opacity:1; transform:translateY(0) scale(1); } }
+
+@media (max-width:640px){
+  #holdings .p24-hold-actions{ width:100%; }
+  #holdings .p24-hold-actions > .btn,
+  #holdings .p24-import-btn{ flex:1 1 auto; min-height:44px; }
+  .p24-modal{ padding:10px; align-items:flex-end; }
+  .p24-modal-card{ width:100%; max-height:93vh; border-radius:24px; }
+  .p24-modal-head{ padding:16px 16px 8px; }
+  .p24-modal-body{ padding:2px 16px 8px; }
+  .p24-modal-foot{ padding:10px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .p24-modal-foot .p24-ghost-btn,
+  .p24-modal-foot .p24-run-btn{ min-height:44px; }
+  .p24-modal-foot .p24-foot-spacer{ display:none; }
+  .p24-ghost-btn,
+  .p24-run-btn{ flex:1 1 auto; }
+  .p24-field input,
+  .p24-f input,
+  .p24-f select{ font-size:16px; min-height:44px; }
+  .p24-preview-wrap img{ width:88px; height:114px; }
+  .p24-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 8px; }
+  .p24-f-wide{ grid-column:1 / -1; }
+  .p24-f input,
+  .p24-f select{ padding-left:8px; padding-right:8px; }
+}
+
+@media (max-width:360px){
+  .p24-grid{ grid-template-columns:1fr; }
+  .p24-f-wide{ grid-column:auto; }
+  .p24-modal-foot{ gap:6px; }
+  .p24-modal-foot .p24-ghost-btn,
+  .p24-modal-foot .p24-run-btn{ padding-left:11px; padding-right:11px; font-size:12px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .p24-modal *{ animation:none !important; transition:none !important; }
+}
 </style>
 </head>
 <body>
@@ -8207,7 +8692,17 @@ function daysBetween(fromStr, toStr){
   return Math.max(0, Math.round((b - a) / 86400000));
 }
 function findFund(code){
-  return state.funds.find(f => f.code === code) || (SNAPSHOT.funds || []).find(f => f.code === code);
+  const f = state.funds.find(x => x.code === code) || (SNAPSHOT.funds || []).find(x => x.code === code);
+  if(f) return f;
+  /* 截图导入的非内置基金：用持仓记录里的截图净值构造轻量基金对象，保证持仓卡可正常展示 */
+  if(Array.isArray(state.holdings)){
+    const h = state.holdings.find(x => x && x.code === code && x.custom);
+    if(h){
+      const nav = Number(h.lastNav) || Number(h.buyNav) || 1;
+      return { code:h.code, name:h.name, tag:h.tag || "截图导入", nav:nav, date:h.navDate || todayStr(), q:"", custom:true };
+    }
+  }
+  return null;
 }
 function navOnDate(f, dateStr){
   if(!f || !f.dates || !f.navs) return null;
@@ -8293,6 +8788,8 @@ function autoCalibrate(silent){
 /* 卖出规则：按优先级返回动作 */
 function sellAdvice(h, days, pnlPct){
   const row = state.rows.find(r => r.code === h.code);
+  if(!row && h && h.custom)
+    return { label:"手动跟踪", cls:"act-hold", reason:"截图导入的非内置基金，暂无每日打分与实时估值；按成本净值 "+fmtNum(h.buyNav)+" 手动跟踪，跌破 −5% 或达到 +8% / +12% 止盈线时自行处理。" };
   if(!row) return { label:"计算中…", cls:"act-hold", reason:"等待打分数据…" };
   const r5 = row.r5, gated = row.gated;
   const rankIdx = state.ranked.findIndex(r => r.code === h.code);
@@ -14989,6 +15486,1114 @@ window.FUND50 = { version: 2, state, FUNDS, TICKER, SNAPSHOT, calcAllocation, es
       saveCfg(merged);
       updateBusyUI();
       renderResult();
+    }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<script data-mod="p24_ai_holdings">
+/* ==========================================================================
+ * p24_ai_holdings · AI 导入持仓截图
+ * --------------------------------------------------------------------------
+ * 1) 在「我的持仓」标题旁注入「✦ AI 导入持仓截图」按钮与弹层
+ * 2) 复用 p23 保存的 OpenAI 兼容 API 配置（地址 / 模型 / Key）
+ * 3) 上传截图 → 压缩 → 多模态 Chat Completions 识别 → 可编辑预览 → 确认写入持仓
+ * 4) 支持内置基金按代码/名称匹配；非内置基金按截图净值创建轻量持仓
+ * 5) 截图缺失的买入日期默认今天并明确标注，用户可在预览里修正
+ * 6) Key 仍只保存在本机 localStorage，不写入页面源码、不上传本站服务器
+ * ========================================================================== */
+(function () {
+  "use strict";
+
+  var CFG_KEY = "fund50_ai_cfg_v1";
+  var ACCOUNTS = ["未分类", "支付宝", "天天基金", "理财通", "银行/券商", "其他"];
+
+  var state = {
+    file: null,
+    dataUrl: "",
+    imgW: 0,
+    imgH: 0,
+    originalBytes: 0,
+    items: [],
+    busy: false,
+    abort: null,
+    modalOpen: false,
+    initialized: false
+  };
+
+  function byId(id) { return document.getElementById(id); }
+  function qs(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
+  function esc(s) {
+    var F = window.FUND50;
+    if (F && typeof F.esc === "function") return F.esc(s == null ? "" : String(s));
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function cleanStr(v, max) {
+    var s = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+    if (max && s.length > max) s = s.slice(0, Math.max(1, max - 1)) + "…";
+    return s;
+  }
+  function daysAgoStr(n) {
+    var d = new Date();
+    var days = Math.max(0, Math.round(Number(n) || 0));
+    d.setDate(d.getDate() - days);
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function round(v, n) {
+    var p = Math.pow(10, n == null ? 2 : n);
+    return Math.round((Number(v) || 0) * p) / p;
+  }
+  function todayStr() {
+    var F = window.FUND50;
+    if (F && typeof F.todayStr === "function") return F.todayStr();
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function getPool() {
+    var F = window.FUND50;
+    if (F && Array.isArray(F.FUNDS) && F.FUNDS.length) return F.FUNDS;
+    if (F && F.SNAPSHOT && Array.isArray(F.SNAPSHOT.funds)) return F.SNAPSHOT.funds;
+    return [];
+  }
+  function normName(s) {
+    return String(s || "")
+      .replace(/\s+/g, "")
+      .replace(/（/g, "(").replace(/）/g, ")")
+      .replace(/[·•・\-—_]/g, "")
+      .toLowerCase();
+  }
+  function findPoolByCode(code) {
+    if (!/^\d{6}$/.test(String(code || ""))) return null;
+    var pool = getPool();
+    for (var i = 0; i < pool.length; i++) if (pool[i].code === code) return pool[i];
+    return null;
+  }
+  function findPoolByName(name) {
+    var n = normName(name);
+    if (!n || n.length < 3) return null;
+    var pool = getPool(), best = null;
+    for (var i = 0; i < pool.length; i++) {
+      var pn = normName(pool[i].name);
+      if (!pn) continue;
+      if (pn === n) return pool[i];
+      if (!best && pn.length >= 4 && n.length >= 4 && (pn.indexOf(n) >= 0 || n.indexOf(pn) >= 0)) best = pool[i];
+    }
+    return best;
+  }
+  function findPoolFund(code, name) {
+    return findPoolByCode(code) || findPoolByName(name);
+  }
+
+  /* ---------- API 配置与调用（复用 p23 的 localStorage 配置） ---------- */
+  function loadCfg() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+      if (!c || typeof c !== "object") return null;
+      return {
+        provider: String(c.provider || "custom"),
+        endpoint: String(c.endpoint || "").trim(),
+        model: String(c.model || "").trim(),
+        key: String(c.key || "").trim()
+      };
+    } catch (e) { return null; }
+  }
+  function isLocalEndpoint(url) {
+    return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(String(url || ""));
+  }
+  function cfgReady(cfg) {
+    if (!cfg || !cfg.endpoint || !cfg.model) return false;
+    if (cfg.key) return true;
+    if (cfg.provider === "custom" || isLocalEndpoint(cfg.endpoint)) return true;
+    return false;
+  }
+  function normalizeEndpoint(raw) {
+    var u = String(raw || "").trim();
+    if (!u) return "";
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    u = u.replace(/\/+$/, "");
+    if (/\/chat\/completions$/i.test(u)) return u;
+    if (/\/v\d+(\.\d+)?$/i.test(u)) return u + "/chat/completions";
+    if (/\/compatible-mode\/v\d+$/i.test(u)) return u + "/chat/completions";
+    return u + "/chat/completions";
+  }
+  function endpointHost(url) {
+    try { return new URL(url).host; } catch (e) { return String(url || "").replace(/^https?:\/\//i, "").split("/")[0]; }
+  }
+  function friendlyHttpError(status, detail) {
+    var d = cleanStr(detail || "", 220);
+    if (status === 401 || status === 403) return "API Key 无效、已过期或没有权限（HTTP " + status + "）。请到「API 设置」重新填写 Key。";
+    if (status === 404) return "接口地址或模型名不正确（HTTP 404）。请检查 API 地址与模型名，或换用支持图片识别的模型。";
+    if (status === 429) return "请求过于频繁，或账户额度 / 余额不足（HTTP 429），请稍后再试或检查 API 平台余额。";
+    if (status === 400) return "接口拒绝了请求（HTTP 400）" + (d ? "：" + d : "。") + " 若提示不支持 image_url，请到「API 设置」换用支持视觉的模型。";
+    if (status >= 500) return "AI 服务暂时不可用（HTTP " + status + "），请稍后再试。";
+    return "请求失败（HTTP " + status + "）" + (d ? "：" + d : "。");
+  }
+  function extractContent(data) {
+    if (!data) return "";
+    if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text;
+    var ch = data.choices && data.choices[0];
+    if (!ch) return "";
+    var msg = ch.message || ch.delta || {};
+    var content = msg.content;
+    if (typeof content === "string") return content;
+    if (Array.isArray(content)) {
+      return content.map(function (p) {
+        if (typeof p === "string") return p;
+        if (p && typeof p.text === "string") return p.text;
+        return "";
+      }).join("");
+    }
+    if (typeof ch.text === "string") return ch.text;
+    return "";
+  }
+  function tryParse(s) {
+    try { return { ok: true, value: JSON.parse(s) }; } catch (e) { return { ok: false }; }
+  }
+  function parseJsonLoose(text) {
+    var t = String(text || "").trim();
+    if (!t) throw new Error("AI 返回内容为空，请重试或换一个支持图片识别的模型。");
+    t = t.replace(/^\uFEFF/, "").replace(/[\u200B-\u200D\uFEFF]/g, "");
+    t = t.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").trim();
+    var fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence && fence[1]) t = fence[1].trim();
+    var direct = tryParse(t);
+    if (direct.ok) return direct.value;
+    for (var start = t.indexOf("{"), cnt = 0; start >= 0 && cnt < 20; start = t.indexOf("{", start + 1), cnt++) {
+      var depth = 0, inStr = false, escp = false;
+      for (var i = start; i < t.length; i++) {
+        var c = t.charAt(i);
+        if (inStr) {
+          if (escp) escp = false;
+          else if (c === "\\") escp = true;
+          else if (c === '"') inStr = false;
+          continue;
+        }
+        if (c === '"') inStr = true;
+        else if (c === "{") depth++;
+        else if (c === "}") {
+          depth--;
+          if (depth === 0) {
+            var slice = t.slice(start, i + 1);
+            var p1 = tryParse(slice);
+            if (p1.ok) return p1.value;
+            var p2 = tryParse(slice.replace(/,\s*([}\]])/g, "$1"));
+            if (p2.ok) return p2.value;
+            break;
+          }
+        }
+      }
+    }
+    /* 兜底：模型只输出了顶层数组 [...] */
+    for (var astart = t.indexOf("["), acnt = 0; astart >= 0 && acnt < 10; astart = t.indexOf("[", astart + 1), acnt++) {
+      var adepth = 0, ainStr = false, aesc = false;
+      for (var j = astart; j < t.length; j++) {
+        var ac = t.charAt(j);
+        if (ainStr) {
+          if (aesc) aesc = false;
+          else if (ac === "\\") aesc = true;
+          else if (ac === '"') ainStr = false;
+          continue;
+        }
+        if (ac === '"') ainStr = true;
+        else if (ac === "[") adepth++;
+        else if (ac === "]") {
+          adepth--;
+          if (adepth === 0) {
+            var aslice = t.slice(astart, j + 1);
+            var pa = tryParse(aslice);
+            if (pa.ok && Array.isArray(pa.value)) return pa.value;
+            var pa2 = tryParse(aslice.replace(/,\s*([}\]])/g, "$1"));
+            if (pa2.ok && Array.isArray(pa2.value)) return pa2.value;
+            break;
+          }
+        }
+      }
+    }
+    throw new Error("AI 返回的不是完整合法 JSON，未能解析识别结果。请重试一次，或换用指令遵循更强的视觉模型。");
+  }
+  async function callApi(cfg, messages, opts) {
+    opts = opts || {};
+    var url = normalizeEndpoint(cfg.endpoint);
+    if (!url || !/^https?:\/\//i.test(url)) throw new Error("API 地址无效，请到「API 设置」填写完整的 http(s) 地址。");
+    if (!cfg.model) throw new Error("模型名未填写，请到「API 设置」补充模型名。");
+    var headers = { "Content-Type": "application/json" };
+    if (cfg.key) headers["Authorization"] = "Bearer " + cfg.key;
+    var body = {
+      model: cfg.model,
+      messages: messages,
+      temperature: typeof opts.temperature === "number" ? opts.temperature : 0.1,
+      max_tokens: opts.maxTokens || 4096,
+      stream: false
+    };
+    var ctrl = null;
+    try { if (typeof AbortController !== "undefined") ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    var timeoutMs = opts.timeout || 120000;
+    var timedOut = false;
+    var ext = opts.signal;
+    function onExtAbort() { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }
+    if (ext && ext.addEventListener) {
+      if (ext.aborted) onExtAbort();
+      else ext.addEventListener("abort", onExtAbort, { once: true });
+    }
+    var timer = setTimeout(function () {
+      timedOut = true;
+      if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+    }, timeoutMs);
+    try {
+      var fetchOpts = { method: "POST", headers: headers, body: JSON.stringify(body) };
+      if (ctrl) fetchOpts.signal = ctrl.signal;
+      var res;
+      try {
+        res = await fetch(url, fetchOpts);
+      } catch (err) {
+        if (ext && ext.aborted) { var ea = new Error("aborted"); ea.aborted = true; throw ea; }
+        if (timedOut) throw new Error("请求超时（" + Math.round(timeoutMs / 1000) + " 秒），请检查网络，或换一个响应更快的视觉模型。");
+        if (err && err.name === "AbortError") { var eb = new Error("aborted"); eb.aborted = true; throw eb; }
+        throw new Error("无法连接接口：可能是网络不通、浏览器跨域（CORS）限制或地址写错。请检查「API 设置」，或换成可跨域的代理地址。（" + (err && err.message ? err.message : "网络错误") + "）");
+      }
+      var text = "";
+      try { text = await res.text(); } catch (e) { text = ""; }
+      if (!res.ok) {
+        var detail = "";
+        try {
+          var ej = JSON.parse(text);
+          detail = (ej && ej.error && (ej.error.message || ej.error.code)) || (ej && (ej.message || ej.msg)) || "";
+        } catch (e2) { detail = text; }
+        throw new Error(friendlyHttpError(res.status, detail));
+      }
+      var data = null;
+      try { data = JSON.parse(text); } catch (e3) {
+        throw new Error("接口返回的不是 JSON，可能地址指向了网页而不是 API。请检查 API 地址。");
+      }
+      var content = extractContent(data);
+      if (!content || !String(content).trim()) {
+        var choice = data && data.choices && data.choices[0];
+        var finish = choice && choice.finish_reason;
+        var m0 = (choice && choice.message) || {};
+        var hasReasoning = typeof m0.reasoning_content === "string" && !!m0.reasoning_content.trim();
+        if (finish === "length" && hasReasoning) {
+          throw new Error("模型把输出上限都用在思考过程上了（finish_reason=length），还没生成识别结果。请重试一次；若仍失败，请换用非推理的视觉模型。");
+        }
+        throw new Error("接口返回内容为空" + (finish ? "（finish_reason=" + finish + "）" : "") + "。请确认当前模型支持图片输入。");
+      }
+      return { content: String(content), usage: data.usage || null, model: data.model || cfg.model };
+    } finally {
+      clearTimeout(timer);
+      if (ext && ext.removeEventListener) {
+        try { ext.removeEventListener("abort", onExtAbort); } catch (e) {}
+      }
+    }
+  }
+
+  /* ---------- 截图识别 Prompt ---------- */
+  function buildMessages(dataUrl, note) {
+    var pool = getPool().map(function (f) { return f.code + " " + f.name; }).join("；");
+    var sys =
+      "你是严谨的基金持仓截图识别助手。请仔细读取用户上传的持仓截图，提取其中每一只基金的持仓记录。" +
+      "忽略总资产、总收益、按钮、广告、菜单、说明文字；不要遗漏同一页面内的多条基金记录，也不要编造截图中不存在的基金或数字。" +
+      "只输出一个合法 JSON 对象，不要输出 markdown 代码块、注释或任何额外文字。" +
+      "格式：{\"items\":[{\"code\":\"6位基金代码，截图没显示就填空字符串\",\"name\":\"基金名称\",\"account\":\"支付宝|天天基金|理财通|银行/券商|其他\",\"buyDate\":\"YYYY-MM-DD，只有截图显示买入/确认日期才填，否则空字符串\",\"holdDays\":持有天数数字或null,\"amount\":投入本金数字或null,\"value\":当前持有金额/市值数字或null,\"shares\":持有份额数字或null,\"buyNav\":成本净值/持仓成本价数字或null,\"nav\":最新净值数字或null,\"pnlPct\":收益率数字或null}],\"notes\":\"30字内说明不确定或识别不清的地方，没有就留空\"}。" +
+      "数值字段只填纯数字：去掉 ¥、￥、逗号、空格和单位；收益率填百分数数值（例如 +3.2% 填 3.2，-5% 填 -5，不是 0.032）。" +
+      "填写优先级：① 截图给出份额与成本价时，照实填 shares 和 buyNav，并用 份额×成本价 作为 amount；② 截图给出持有金额（市值）与持有收益/收益率时，value 填持有金额，amount 用「持有金额 ÷ (1 + 收益率/100)」推算；③ 截图直接写有投入本金/成本金额时，amount 照填。不要编造截图没有的数字，遇到互相矛盾的数据在 notes 里简短说明。" +
+      "内置基金池（仅用于优先匹配代码和规范名称；截图里不在池内的基金也照实识别，不要编造代码）：" + pool;
+    var userText = "请识别这张持仓截图，按系统要求输出 JSON。" + (note ? ("补充说明：" + note) : "");
+    return [
+      { role: "system", content: sys },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: userText },
+          { type: "image_url", image_url: { url: dataUrl } }
+        ]
+      }
+    ];
+  }
+
+  /* ---------- 解析与归一化识别结果 ---------- */
+  function parseNum(v) {
+    if (typeof v === "number" && isFinite(v)) return v;
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return null;
+    var neg = /^\(.*\)$/.test(s);
+    s = s.replace(/[¥￥,\s%％元份股]/g, "").replace(/[−–—]/g, "-").replace(/[＋]/g, "+");
+    var n = parseFloat(s);
+    if (!isFinite(n)) return null;
+    if (neg && n > 0) n = -n;
+    return n;
+  }
+  function firstNum() {
+    for (var i = 0; i < arguments.length; i++) {
+      var n = parseNum(arguments[i]);
+      if (n != null) return n;
+    }
+    return null;
+  }
+  function firstStr() {
+    for (var i = 0; i < arguments.length; i++) {
+      if (arguments[i] != null && String(arguments[i]).trim()) return String(arguments[i]).trim();
+    }
+    return "";
+  }
+  function cleanDate(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return "";
+    var m = s.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/);
+    if (!m) return "";
+    var mm = Number(m[2]), dd = Number(m[3]);
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return "";
+    return m[1] + "-" + ("0" + mm).slice(-2) + "-" + ("0" + dd).slice(-2);
+  }
+  function normalizeAccount(raw) {
+    var s = cleanStr(raw, 30);
+    if (!s) return "未分类";
+    if (/支付宝|蚂蚁/.test(s)) return "支付宝";
+    if (/天天/.test(s)) return "天天基金";
+    if (/理财通|微信/.test(s)) return "理财通";
+    if (/银行|券商|证券/.test(s)) return "银行/券商";
+    if (ACCOUNTS.indexOf(s) >= 0) return s;
+    return "其他";
+  }
+  function normalizeItems(obj) {
+    var list = Array.isArray(obj) ? obj : (obj && (obj.items || obj.holdings || obj.funds || obj.data || obj.records)) || [];
+    if (list && !Array.isArray(list) && typeof list === "object") list = [list];
+    if (!Array.isArray(list)) list = [];
+    var F = window.FUND50;
+    var today = todayStr();
+    var notes = obj && !Array.isArray(obj) ? cleanStr(obj.notes || "", 90) : "";
+    var out = [];
+    list.forEach(function (it) {
+      if (!it || typeof it !== "object") return;
+      var rawCode = firstStr(it.code, it.fundCode, it.fund_code);
+      var codeMatch = rawCode.match(/\d{6}/);
+      var code = codeMatch ? codeMatch[0] : "";
+      var name = cleanStr(firstStr(it.name, it.fundName, it.fund_name, it.title), 60);
+      if (!code && !name) return;
+      if (/^(总资产|总市值|总收益|持有总|合计|总计|账户总|累计|昨日收益|今日收益)/.test(name) && !code) return;
+      var pool = findPoolFund(code, name);
+      var matchedByName = false;
+      if (pool) {
+        if (!code) matchedByName = true;
+        code = pool.code;
+        name = pool.name;
+      }
+      if (!name) name = "未命名基金";
+
+      var amountRaw = firstNum(it.amount, it.principal, it.costAmount, it.investAmount);
+      var value = firstNum(it.value, it.marketValue, it.currentValue, it.holdAmount);
+      var shares = firstNum(it.shares, it.holdShares);
+      var buyNavRaw = firstNum(it.buyNav, it.costNav, it.costPrice, it.cost);
+      var nav = firstNum(it.nav, it.latestNav, it.netValue);
+      var pnlPct = firstNum(it.pnlPct, it.returnPct, it.profitPct, it.pnlPercent);
+      var holdDays = firstNum(it.holdDays, it.holdingDays, it.days);
+      var buyDate = cleanDate(firstStr(it.buyDate, it.purchaseDate, it.confirmDate, it.date));
+      var dateAssumed = false, dateFromHoldDays = false;
+      if (!buyDate) {
+        if (holdDays > 0) { buyDate = daysAgoStr(holdDays); dateFromHoldDays = true; dateAssumed = true; }
+        else { buyDate = today; dateAssumed = true; }
+      }
+
+      var buyNav = buyNavRaw > 0 ? buyNavRaw : 0;
+      var amount = 0;
+      /* 应用按「金额 ÷ 成本净值」折算份额：份额与成本价同时存在时优先用 份额 × 成本价，保证卡片份额与截图一致 */
+      if (shares > 0 && buyNav > 0) amount = shares * buyNav;
+      else if (amountRaw > 0) amount = amountRaw;
+      else if (value > 0 && pnlPct != null) amount = value / (1 + pnlPct / 100);
+      var estCost = false;
+      if (!(buyNav > 0)) {
+        if (shares > 0 && amount > 0) buyNav = amount / shares;
+        else if (shares > 0 && value > 0 && pnlPct != null) buyNav = (value / shares) / (1 + pnlPct / 100);
+        else if (nav > 0 && pnlPct != null) { buyNav = nav / (1 + pnlPct / 100); estCost = true; }
+      }
+      if (!(amount > 0) && shares > 0 && buyNav > 0) amount = shares * buyNav;
+      if (!(amount > 0) && value > 0) amount = value;
+      if (!(buyNav > 0) && pool && F) {
+        var hist = F.navOnDate ? F.navOnDate(pool, buyDate) : null;
+        if (hist > 0) buyNav = hist;
+        else if (pool.nav > 0) { buyNav = pool.nav; estCost = true; }
+      }
+      if (!(amount > 0)) amount = 0;
+      if (!(buyNav > 0)) buyNav = 0;
+
+      var clues = [];
+      if (value > 0) clues.push("截图金额 ¥" + round(value, 2));
+      if (pnlPct != null) clues.push("收益率 " + (pnlPct >= 0 ? "+" : "") + round(pnlPct, 2) + "%");
+      if (shares > 0) clues.push("份额 " + round(shares, 2));
+      if (buyNavRaw > 0) clues.push("成本净值 " + buyNavRaw);
+      if (nav > 0) clues.push("最新净值 " + nav);
+      if (holdDays > 0) clues.push("持有 " + Math.round(holdDays) + " 天");
+      if (!clues.length) clues.push(pool ? "AI 识别到基金名称/代码" : "AI 仅识别到基金名称，非内置基金");
+
+      out.push({
+        selected: true,
+        code: code,
+        name: name,
+        account: normalizeAccount(firstStr(it.account, it.platform, it.channel)),
+        buyDate: buyDate,
+        amount: round(amount, 2),
+        buyNav: round(buyNav, 4),
+        shares: shares > 0 ? round(shares, 2) : 0,
+        nav: nav > 0 ? round(nav, 4) : 0,
+        pnlPct: pnlPct,
+        custom: !pool,
+        tag: pool ? pool.tag : "截图导入",
+        estCost: estCost,
+        dateAssumed: dateAssumed,
+        dateFromHoldDays: dateFromHoldDays,
+        matchedByName: matchedByName,
+        clue: clues.join(" · ")
+      });
+    });
+    if (out.length) out[0].batchNotes = notes;
+    return out;
+  }
+
+  /* ---------- 图片处理 ---------- */
+  function fileToDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result || "")); };
+      r.onerror = function () { reject(new Error("图片读取失败，请换一张截图重试。")); };
+      r.readAsDataURL(file);
+    });
+  }
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error("图片无法解码，请换用 PNG/JPG 截图。")); };
+      img.src = src;
+    });
+  }
+  function shrinkImage(img, raw, file) {
+    var w = img.naturalWidth || img.width || 0;
+    var h = img.naturalHeight || img.height || 0;
+    var maxSide = 2200;
+    var scale = Math.min(1, maxSide / Math.max(w, h));
+    if (scale >= 1 && file.size <= 2.2 * 1024 * 1024) {
+      return { dataUrl: raw, w: w, h: h };
+    }
+    var cw = Math.max(1, Math.round(w * scale));
+    var ch = Math.max(1, Math.round(h * scale));
+    var canvas = document.createElement("canvas");
+    canvas.width = cw;
+    canvas.height = ch;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return { dataUrl: raw, w: w, h: h };
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, 0, 0, cw, ch);
+    return { dataUrl: canvas.toDataURL("image/jpeg", 0.9), w: cw, h: ch };
+  }
+  async function handleFile(file) {
+    if (!file) return;
+    if (!/^image\//i.test(file.type || "")) { setMsg("请选择图片文件（PNG / JPG / WebP 截图）。", "err"); return; }
+    if (file.size > 30 * 1024 * 1024) { setMsg("图片超过 30MB，请裁剪或压缩后再试。", "err"); return; }
+    setMsg("正在读取图片…", "busy");
+    try {
+      var raw = await fileToDataUrl(file);
+      var img = await loadImage(raw);
+      var out = shrinkImage(img, raw, file);
+      state.file = file;
+      state.dataUrl = out.dataUrl;
+      state.imgW = out.w;
+      state.imgH = out.h;
+      state.originalBytes = file.size;
+      state.items = [];
+      renderPreview();
+      hideReview();
+      setMsg("", "");
+    } catch (e) {
+      setMsg((e && e.message) ? e.message : "图片读取失败。", "err");
+    }
+  }
+  function renderPreview() {
+    var empty = byId("p24UploadEmpty"), wrap = byId("p24PreviewWrap");
+    if (empty) empty.hidden = !!state.dataUrl;
+    if (wrap) wrap.hidden = !state.dataUrl;
+    var img = byId("p24Preview"), info = byId("p24FileInfo"), dims = byId("p24ImageDims");
+    if (img && state.dataUrl) img.src = state.dataUrl;
+    if (info) info.textContent = state.file ? (state.file.name || "截图") + " · " + (state.originalBytes / 1024).toFixed(0) + " KB" : "";
+    if (dims) dims.textContent = state.imgW && state.imgH ? ("已处理为 " + state.imgW + " × " + state.imgH + "，识别时上传给 API") : "";
+  }
+  function clearFile() {
+    state.file = null;
+    state.dataUrl = "";
+    state.imgW = 0;
+    state.imgH = 0;
+    state.originalBytes = 0;
+    state.items = [];
+    var fi = byId("p24File");
+    if (fi) fi.value = "";
+    renderPreview();
+    hideReview();
+    setMsg("", "");
+  }
+
+  /* ---------- UI 状态 ---------- */
+  function setMsg(text, tone) {
+    var el = byId("p24Msg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "p24-msg" + (tone === "ok" ? " is-ok" : (tone === "err" ? " is-err" : (tone === "busy" ? " is-busy" : "")));
+  }
+  function setBusyUI() {
+    var rec = byId("p24Recognize"), stop = byId("p24Stop"), imp = byId("p24Import");
+    var pick = byId("p24Pick"), repick = byId("p24Repick"), remove = byId("p24Remove"), cfgBtn = byId("p24Cfg");
+    if (rec) {
+      rec.disabled = state.busy;
+      rec.textContent = state.busy ? "AI 正在识别截图…" : (state.items.length ? "✦ 重新识别" : "✦ AI 识别截图");
+    }
+    if (stop) stop.hidden = !state.busy;
+    if (pick) pick.disabled = state.busy;
+    if (repick) repick.disabled = state.busy;
+    if (remove) remove.disabled = state.busy;
+    if (cfgBtn) cfgBtn.disabled = state.busy;
+    if (imp) imp.disabled = state.busy || !selectedItems().length;
+  }
+  function showReview() {
+    var box = byId("p24Review"), rec = byId("p24Import"), modal = byId("p24Modal");
+    if (box) box.hidden = false;
+    if (rec) rec.hidden = false;
+    if (modal) modal.classList.add("has-review");
+    setBusyUI();
+  }
+  function scrollToReview() {
+    var body = qs(".p24-modal-body", byId("p24Modal")), rv = byId("p24Review");
+    if (!body || !rv) return;
+    try {
+      var top = rv.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 6;
+      body.scrollTop = Math.max(0, top);
+    } catch (e) {}
+  }
+  function hideReview() {
+    var box = byId("p24Review"), rec = byId("p24Import"), modal = byId("p24Modal");
+    if (box) box.hidden = true;
+    if (rec) rec.hidden = true;
+    if (modal) modal.classList.remove("has-review");
+    var body = qs(".p24-modal-body", modal);
+    if (body) { try { body.scrollTop = 0; } catch (e) {} }
+    setBusyUI();
+  }
+  function selectedItems() {
+    return state.items.filter(function (it) { return it && it.selected; });
+  }
+  function rowMetaHtml(it) {
+    var pills = [];
+    if (it.code && /^\d{6}$/.test(it.code)) {
+      if (it.custom) pills.push('<span class="p24-pill is-custom">非内置基金 · 按截图净值跟踪</span>');
+      else if (it.matchedByName) pills.push('<span class="p24-pill is-ok">已按名称匹配内置基金</span>');
+    } else {
+      pills.push('<span class="p24-pill is-warn">缺少 6 位基金代码</span>');
+    }
+    if (!(it.amount > 0)) pills.push('<span class="p24-pill is-warn">买入金额待填</span>');
+    if (!(it.buyNav > 0)) pills.push('<span class="p24-pill is-warn">成本净值待填</span>');
+    if (it.dateAssumed) pills.push('<span class="p24-pill is-warn">' + (it.dateFromHoldDays ? "截图无买入日期 · 按持有天数推算" : "截图无买入日期 · 暂按今天") + '</span>');
+    if (it.estCost) pills.push('<span class="p24-pill is-warn">成本按最新净值估算</span>');
+    return pills.join("") + (it.clue ? '<span class="p24-clue">' + esc(it.clue) + '</span>' : "");
+  }
+  function accountOptions(selected) {
+    return ACCOUNTS.map(function (a) {
+      return '<option value="' + esc(a) + '"' + (a === selected ? " selected" : "") + '>' + esc(a) + '</option>';
+    }).join("");
+  }
+  function renderReview() {
+    var wrap = byId("p24Rows");
+    if (!wrap) return;
+    wrap.innerHTML = state.items.map(function (it, idx) {
+      return '<div class="p24-row" data-idx="' + idx + '">' +
+        '<div class="p24-row-top">' +
+          '<label class="p24-row-title"><input type="checkbox" data-k="sel"' + (it.selected ? " checked" : "") + '><span>记录 #' + (idx + 1) + '</span></label>' +
+          '<button type="button" class="p24-row-del" data-act="del" data-idx="' + idx + '">移除</button>' +
+        '</div>' +
+        '<div class="p24-grid">' +
+          '<label class="p24-f"><span>基金代码</span><input data-k="code" inputmode="numeric" maxlength="6" value="' + esc(it.code || "") + '" placeholder="6 位代码"></label>' +
+          '<label class="p24-f"><span>账户</span><select data-k="account">' + accountOptions(it.account) + '</select></label>' +
+          '<label class="p24-f p24-f-wide"><span>基金名称</span><input data-k="name" value="' + esc(it.name || "") + '" placeholder="基金名称"></label>' +
+          '<label class="p24-f"><span>买入日期</span><input type="date" data-k="buyDate" value="' + esc(it.buyDate || "") + '"></label>' +
+          '<label class="p24-f"><span>买入金额（元）</span><input type="number" data-k="amount" min="0.01" step="0.01" inputmode="decimal" value="' + (it.amount > 0 ? esc(it.amount) : "") + '" placeholder="投入本金"></label>' +
+          '<label class="p24-f"><span>成本净值</span><input type="number" data-k="buyNav" min="0.0001" step="0.0001" inputmode="decimal" value="' + (it.buyNav > 0 ? esc(it.buyNav) : "") + '" placeholder="买入净值"></label>' +
+        '</div>' +
+        '<div class="p24-row-meta" data-meta="' + idx + '">' + rowMetaHtml(it) + '</div>' +
+      '</div>';
+    }).join("");
+    updateReviewHeader();
+  }
+  function updateRowMeta(idx) {
+    var el = qs('[data-meta="' + idx + '"]', byId("p24Rows"));
+    var it = state.items[idx];
+    if (el && it) el.innerHTML = rowMetaHtml(it);
+  }
+  function updateReviewHeader() {
+    var total = state.items.length, sel = selectedItems();
+    var sum = 0;
+    sel.forEach(function (it) { if (it.amount > 0) sum += Number(it.amount) || 0; });
+    var title = byId("p24ReviewTitle"), sub = byId("p24ReviewSub");
+    if (title) title.textContent = "识别到 " + total + " 笔持仓";
+    if (sub) sub.textContent = "已选 " + sel.length + " 笔" + (sel.length ? " · 合计本金 ¥" + sum.toFixed(2) : "");
+    var all = byId("p24SelectAll");
+    if (all) {
+      all.checked = total > 0 && sel.length === total;
+      all.indeterminate = sel.length > 0 && sel.length < total;
+    }
+    var imp = byId("p24Import");
+    if (imp) imp.textContent = "确认导入（" + sel.length + " 笔）";
+    setBusyUI();
+  }
+  function syncRowInputs(rowEl, it) {
+    if (!rowEl || !it) return;
+    var codeEl = qs('input[data-k="code"]', rowEl);
+    var nameEl = qs('input[data-k="name"]', rowEl);
+    if (codeEl) codeEl.value = it.code || "";
+    if (nameEl) nameEl.value = it.name || "";
+  }
+
+  /* ---------- 识别流程 ---------- */
+  async function recognize() {
+    if (state.busy) return;
+    if (!state.dataUrl) { setMsg("请先选择一张持仓截图。", "err"); return; }
+    var cfg = loadCfg();
+    if (!cfgReady(cfg)) {
+      setMsg("还没有可用的 API 配置。请先点左下角「API 设置」填写接口地址、模型和 API Key。", "err");
+      return;
+    }
+    var note = cleanStr((byId("p24NoteInput") && byId("p24NoteInput").value) || "", 120);
+    var ctrl = null;
+    try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    state.busy = true;
+    state.abort = ctrl;
+    setBusyUI();
+    setMsg("正在把截图发给 " + endpointHost(cfg.endpoint) + " 识别，请稍候…", "busy");
+    var started = Date.now();
+    try {
+      var res = await callApi(cfg, buildMessages(state.dataUrl, note), {
+        maxTokens: 8192,
+        temperature: 0.1,
+        timeout: 150000,
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      var obj = parseJsonLoose(res.content);
+      var items = normalizeItems(obj);
+      if (!items.length) {
+        throw new Error("截图里没有识别到持仓记录。请确认截图包含基金名称/代码和金额，或补充说明后重试。");
+      }
+      state.items = items;
+      renderReview();
+      showReview();
+      var noteTxt = items[0] && items[0].batchNotes ? "（提示：" + cleanStr(items[0].batchNotes, 60) + "）" : "";
+      setMsg("识别完成，用时 " + ((Date.now() - started) / 1000).toFixed(1) + " 秒" + noteTxt + "。请逐笔核对代码、日期、金额与成本净值，确认后再导入。", "ok");
+      setTimeout(scrollToReview, 40);
+    } catch (e) {
+      if (e && e.aborted) setMsg("已取消本次识别。", "");
+      else setMsg("识别失败：" + ((e && e.message) ? e.message : "未知错误"), "err");
+    } finally {
+      state.busy = false;
+      state.abort = null;
+      var rec = byId("p24Recognize");
+      if (rec) rec.textContent = state.items.length ? "✦ 重新识别" : "✦ AI 识别截图";
+      setBusyUI();
+    }
+  }
+  function stopRecognize() {
+    if (state.abort) { try { state.abort.abort(); } catch (e) {} }
+  }
+
+  /* ---------- 导入持仓 ---------- */
+  function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")); }
+  function importRows() {
+    if (state.busy) return;
+    var sel = selectedItems();
+    if (!sel.length) { setMsg("请至少勾选一笔要导入的持仓。", "err"); return; }
+    var issues = [], badEls = [];
+    sel.forEach(function (it, n) {
+      var probs = [];
+      if (!/^\d{6}$/.test(String(it.code || ""))) probs.push("基金代码需为 6 位数字");
+      if (!(Number(it.amount) > 0)) probs.push("买入金额待填");
+      if (!(Number(it.buyNav) > 0)) probs.push("成本净值待填");
+      if (!validDate(it.buyDate)) probs.push("买入日期无效");
+      if (probs.length) {
+        issues.push("第 " + (state.items.indexOf(it) + 1) + " 笔：" + probs.join("、"));
+        var rowEl = qs('.p24-row[data-idx="' + state.items.indexOf(it) + '"]', byId("p24Rows"));
+        if (rowEl) { rowEl.classList.add("is-invalid"); badEls.push(rowEl); }
+      }
+    });
+    if (issues.length) {
+      setMsg("还有 " + issues.length + " 笔需要补全后才能导入 —— " + issues.slice(0, 3).join("；") + (issues.length > 3 ? "…" : ""), "err");
+      if (badEls[0] && badEls[0].scrollIntoView) { try { badEls[0].scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }
+      return;
+    }
+    var F = window.FUND50;
+    if (!F || !F.state || !Array.isArray(F.state.holdings)) { setMsg("持仓数据还没准备好，请稍后再试。", "err"); return; }
+    var recordTrades = byId("p24RecordTrades") ? !!byId("p24RecordTrades").checked : true;
+    var skipDup = byId("p24SkipDup") ? !!byId("p24SkipDup").checked : true;
+    var added = 0, skipped = 0, customCount = 0;
+    var stamp = Date.now();
+    sel.forEach(function (it, idx) {
+      var code = String(it.code || "").trim();
+      var name = cleanStr(it.name || "", 60);
+      if (!name) name = "未命名基金";
+      if (skipDup) {
+        var dup = F.state.holdings.some(function (h) {
+          return h && h.code === code && h.buyDate === it.buyDate && Math.abs((Number(h.amount) || 0) - Number(it.amount)) < 0.015;
+        });
+        if (dup) { skipped++; return; }
+      }
+      /* 只按代码匹配内置基金；用户可能把非内置基金名称写得近似，避免误匹配 */
+      var pool = findPoolByCode(code);
+      var tag = pool ? pool.tag : "截图导入";
+      var holding = {
+        id: "h" + stamp + "-" + idx + "-" + Math.floor(Math.random() * 1000),
+        code: code,
+        name: pool ? pool.name : name,
+        tag: tag,
+        account: it.account || "未分类",
+        buyDate: it.buyDate,
+        buyNav: round(it.buyNav, 4),
+        amount: round(it.amount, 2),
+        estCost: !!it.estCost
+      };
+      if (!pool) {
+        holding.custom = true;
+        holding.lastNav = it.nav > 0 ? round(it.nav, 4) : round(it.buyNav, 4);
+        holding.navDate = todayStr();
+        customCount++;
+      }
+      F.state.holdings.push(holding);
+      if (recordTrades && typeof F.pushTrade === "function") {
+        F.pushTrade({
+          id: "t" + stamp + "-" + idx + "-" + Math.floor(Math.random() * 1000),
+          code: holding.code,
+          name: holding.name,
+          account: holding.account,
+          type: "buy",
+          date: holding.buyDate,
+          nav: holding.buyNav,
+          shares: +(holding.amount / holding.buyNav).toFixed(2),
+          amount: holding.amount,
+          realized: 0,
+          note: "截图导入"
+        });
+      }
+      added++;
+    });
+    if (!added) {
+      setMsg("所选记录在持仓里都已存在（相同基金 + 日期 + 金额），没有新增。可取消勾选「跳过已存在」后重试。", "err");
+      return;
+    }
+    F.state.pendingDel = null;
+    F.saveHoldingsLS();
+    if (typeof F.renderHoldings === "function") F.renderHoldings();
+    if (typeof F.renderTrades === "function") F.renderTrades();
+    if (typeof F.emit === "function") F.emit("render");
+    var msg = "已从截图导入 " + added + " 笔持仓";
+    if (skipped) msg += "，跳过 " + skipped + " 笔重复";
+    if (customCount) msg += "（其中 " + customCount + " 笔非内置基金按截图净值跟踪）";
+    msg += "；" + (recordTrades ? "已同步记入买入流水" : "未记入流水") + "，可继续核对卡片。";
+    closeModal(true);
+    var noteEl = byId("hfNote");
+    if (noteEl) { noteEl.textContent = msg; noteEl.className = "hf-note ok"; }
+    setMsg("", "");
+    /* 重置弹层内容，便于下次继续导入 */
+    state.items = [];
+    clearFile();
+  }
+
+  /* ---------- 弹层 ---------- */
+  function openModal() {
+    var modal = byId("p24Modal");
+    if (!modal) return;
+    state.modalOpen = true;
+    modal.hidden = false;
+    try { document.body.style.overflow = "hidden"; } catch (e) {}
+    setBusyUI();
+    setMsg("", "");
+  }
+  function closeModal(keepBusy) {
+    var modal = byId("p24Modal");
+    if (modal) modal.hidden = true;
+    state.modalOpen = false;
+    try { document.body.style.overflow = ""; } catch (e) {}
+    if (!keepBusy && state.busy) stopRecognize();
+  }
+  function resetModal() {
+    state.items = [];
+    clearFile();
+    var noteEl = byId("p24NoteInput");
+    if (noteEl) noteEl.value = "";
+    setMsg("", "");
+  }
+
+  /* ---------- 注入 DOM ---------- */
+  function injectStyleButton() {
+    var holdings = byId("holdings");
+    if (!holdings) return false;
+    if (byId("p24OpenBtn")) return true;
+    var top = qs(".hold-top", holdings);
+    if (!top) return false;
+    var quick = byId("btnQuickAdd");
+    var actions = document.createElement("div");
+    actions.className = "p24-hold-actions";
+    if (quick && quick.parentNode) {
+      quick.parentNode.insertBefore(actions, quick);
+      actions.appendChild(quick);
+    } else {
+      top.appendChild(actions);
+    }
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "p24OpenBtn";
+    btn.className = "p24-import-btn";
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" fill="currentColor"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="currentColor" opacity=".7"/></svg><span>AI 导入持仓截图</span>';
+    actions.insertBefore(btn, actions.firstChild);
+    btn.addEventListener("click", function () { resetModal(); openModal(); });
+    return true;
+  }
+  function injectModal() {
+    if (byId("p24Modal")) return;
+    var modal = document.createElement("div");
+    modal.id = "p24Modal";
+    modal.className = "p24-modal";
+    modal.hidden = true;
+    modal.innerHTML =
+      '<div class="p24-modal-backdrop" id="p24Backdrop"></div>' +
+      '<div class="p24-modal-card" role="dialog" aria-modal="true" aria-labelledby="p24Title">' +
+        '<div class="p24-modal-head">' +
+          '<div><h3 id="p24Title">AI 导入持仓截图</h3><p>上传持仓截图，AI 只负责识别；核对无误后再写入本机持仓，不会自动提交。</p></div>' +
+          '<button type="button" class="p24-modal-x" id="p24CloseX" aria-label="关闭">×</button>' +
+        '</div>' +
+        '<div class="p24-modal-body">' +
+          '<div class="p24-upload" id="p24Upload">' +
+            '<input type="file" id="p24File" accept="image/*" hidden>' +
+            '<div class="p24-upload-empty" id="p24UploadEmpty">' +
+              '<div class="p24-upload-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><path d="M6.5 17l4.2-4.2 3 3 1.8-1.8 2.5 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+              '<b>选择一张持仓截图</b>' +
+              '<span>支持支付宝、天天基金、理财通等持仓页；可点击选择、拖入或直接粘贴截图</span>' +
+              '<button type="button" class="p24-pick-btn" id="p24Pick">选择截图</button>' +
+            '</div>' +
+            '<div class="p24-preview-wrap" id="p24PreviewWrap" hidden>' +
+              '<img id="p24Preview" alt="持仓截图预览" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">' +
+              '<div class="p24-preview-side">' +
+                '<b id="p24FileInfo"></b>' +
+                '<span id="p24ImageDims"></span>' +
+                '<div class="p24-preview-actions">' +
+                  '<button type="button" class="p24-ghost-btn" id="p24Repick">换一张</button>' +
+                  '<button type="button" class="p24-ghost-btn" id="p24Remove">移除</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="p24-field">' +
+            '<label for="p24NoteInput">补充说明（可选）</label>' +
+            '<input id="p24NoteInput" type="text" maxlength="120" autocomplete="off" placeholder="例如：这是支付宝持仓页，金额是当前市值；只识别前 5 只">' +
+          '</div>' +
+          '<div class="p24-tip">AI 会尝试提取基金代码/名称、持有金额、收益率、份额和成本价；截图没写的买入日期会暂按今天，需在预览里改成实际日期，否则 7 天赎回费判断会不准。当前 API 模型需支持图片识别，否则请到「API 设置」更换视觉模型。</div>' +
+          '<div class="p24-msg" id="p24Msg" role="status"></div>' +
+          '<div class="p24-review" id="p24Review" hidden>' +
+            '<div class="p24-review-head">' +
+              '<div><b id="p24ReviewTitle">识别结果</b><span id="p24ReviewSub"></span></div>' +
+              '<label class="p24-mini-check"><input type="checkbox" id="p24SelectAll" checked> 全选</label>' +
+            '</div>' +
+            '<div class="p24-rows" id="p24Rows"></div>' +
+            '<div class="p24-options">' +
+              '<label><input type="checkbox" id="p24RecordTrades" checked> 同时记入买入流水</label>' +
+              '<label><input type="checkbox" id="p24SkipDup" checked> 跳过已存在的相同持仓（基金 + 日期 + 金额）</label>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p24-modal-foot">' +
+          '<button type="button" class="p24-ghost-btn" id="p24Cfg">API 设置</button>' +
+          '<button type="button" class="p24-ghost-btn" id="p24Stop" hidden>停止</button>' +
+          '<div class="p24-foot-spacer"></div>' +
+          '<button type="button" class="p24-ghost-btn" id="p24Cancel">取消</button>' +
+          '<button type="button" class="p24-run-btn" id="p24Recognize">✦ AI 识别截图</button>' +
+          '<button type="button" class="p24-run-btn" id="p24Import" hidden>确认导入（0 笔）</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+  }
+  function bindModalEvents() {
+    var modal = byId("p24Modal");
+    if (!modal) return;
+    var fileInput = byId("p24File");
+    if (fileInput) fileInput.addEventListener("change", function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (f) handleFile(f);
+    });
+    var pick = byId("p24Pick");
+    if (pick) pick.addEventListener("click", function () { if (fileInput) fileInput.click(); });
+    var repick = byId("p24Repick");
+    if (repick) repick.addEventListener("click", function () { if (fileInput) fileInput.click(); });
+    var remove = byId("p24Remove");
+    if (remove) remove.addEventListener("click", clearFile);
+    var upload = byId("p24Upload");
+    if (upload) {
+      upload.addEventListener("dragover", function (e) { e.preventDefault(); upload.classList.add("is-drag"); });
+      upload.addEventListener("dragleave", function () { upload.classList.remove("is-drag"); });
+      upload.addEventListener("drop", function (e) {
+        e.preventDefault();
+        upload.classList.remove("is-drag");
+        if (state.busy) return;
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(f);
+      });
+    }
+    document.addEventListener("paste", function (e) {
+      if (!state.modalOpen || state.busy) return;
+      var items = (e.clipboardData && e.clipboardData.items) || [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && /^image\//i.test(items[i].type)) {
+          var f = items[i].getAsFile();
+          if (f) { e.preventDefault(); handleFile(f); break; }
+        }
+      }
+    });
+    var rec = byId("p24Recognize");
+    if (rec) rec.addEventListener("click", recognize);
+    var stop = byId("p24Stop");
+    if (stop) stop.addEventListener("click", stopRecognize);
+    var imp = byId("p24Import");
+    if (imp) imp.addEventListener("click", importRows);
+    var closeX = byId("p24CloseX");
+    if (closeX) closeX.addEventListener("click", function () { closeModal(); });
+    var backdrop = byId("p24Backdrop");
+    if (backdrop) backdrop.addEventListener("click", function () { closeModal(); });
+    var cancel = byId("p24Cancel");
+    if (cancel) cancel.addEventListener("click", function () { closeModal(true); resetModal(); });
+    var cfgBtn = byId("p24Cfg");
+    if (cfgBtn) cfgBtn.addEventListener("click", function () {
+      closeModal(true);
+      if (window.FUND50_AI && typeof window.FUND50_AI.openSettings === "function") {
+        setTimeout(function () { window.FUND50_AI.openSettings(); }, 180);
+      } else {
+        openModal();
+        setMsg("请先在页面「AI 研判」卡片里打开 API 设置，保存接口后回来重试。", "err");
+      }
+    });
+    var selectAll = byId("p24SelectAll");
+    if (selectAll) selectAll.addEventListener("change", function () {
+      var on = selectAll.checked;
+      state.items.forEach(function (it) { it.selected = on; });
+      renderReview();
+    });
+    var rows = byId("p24Rows");
+    if (rows) {
+      var onEdit = function (e) {
+        var t = e.target;
+        if (!t || !t.getAttribute) return;
+        var act = t.getAttribute("data-act");
+        if (act === "del") {
+          var di = Number(t.getAttribute("data-idx"));
+          if (!isNaN(di)) { state.items.splice(di, 1); renderReview(); if (!state.items.length) hideReview(); }
+          return;
+        }
+        var k = t.getAttribute("data-k");
+        if (!k) return;
+        var rowEl = t.closest ? t.closest(".p24-row") : null;
+        if (!rowEl) return;
+        var idx = Number(rowEl.getAttribute("data-idx"));
+        var it = state.items[idx];
+        if (!it) return;
+        if (k === "sel") {
+          it.selected = !!t.checked;
+          updateReviewHeader();
+          return;
+        }
+        if (k === "code") {
+          var raw = String(t.value || "").replace(/\D/g, "").slice(0, 6);
+          if (raw !== t.value) t.value = raw;
+          it.code = raw;
+          it.matchedByName = false;
+          var pf = findPoolByCode(raw);
+          if (pf) {
+            it.name = pf.name;
+            it.custom = false;
+            it.tag = pf.tag;
+            var nm = qs('input[data-k="name"]', rowEl);
+            if (nm) nm.value = it.name;
+          } else if (raw.length === 6) {
+            it.custom = true;
+            it.tag = "截图导入";
+          } else {
+            it.custom = true;
+          }
+          updateRowMeta(idx);
+          updateReviewHeader();
+          return;
+        }
+        if (k === "name") {
+          it.name = t.value;
+          if (!it.code) {
+            var byName = findPoolByName(it.name);
+            if (byName) {
+              it.code = byName.code;
+              it.name = byName.name;
+              it.custom = false;
+              it.tag = byName.tag;
+              it.matchedByName = true;
+              var ce = qs('input[data-k="code"]', rowEl);
+              if (ce) ce.value = it.code;
+              var ne = qs('input[data-k="name"]', rowEl);
+              if (ne) ne.value = it.name;
+            }
+          }
+          updateRowMeta(idx);
+          updateReviewHeader();
+          return;
+        }
+        if (k === "amount" || k === "buyNav") {
+          it[k] = Number(t.value);
+          rowEl.classList.remove("is-invalid");
+          updateRowMeta(idx);
+          updateReviewHeader();
+          return;
+        }
+        if (k === "buyDate") {
+          it.buyDate = t.value;
+          it.dateAssumed = false;
+          rowEl.classList.remove("is-invalid");
+          updateRowMeta(idx);
+          updateReviewHeader();
+          return;
+        }
+        if (k === "account") {
+          it.account = t.value || "未分类";
+          return;
+        }
+      };
+      rows.addEventListener("input", onEdit);
+      rows.addEventListener("change", function (e) {
+        var t = e.target;
+        if (t && (t.getAttribute("data-k") === "sel" || t.tagName === "SELECT")) onEdit(e);
+      });
+      rows.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t && t.getAttribute && t.getAttribute("data-act") === "del") onEdit(e);
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (!state.modalOpen) return;
+      if (e.key === "Escape") { closeModal(); }
+    });
+  }
+  function init() {
+    if (state.initialized) return;
+    if (!injectStyleButton()) return;
+    injectModal();
+    bindModalEvents();
+    state.initialized = true;
+  }
+
+  window.FUND50_IMPORT = {
+    open: function () { resetModal(); openModal(); },
+    close: function () { closeModal(); },
+    recognize: recognize,
+    importRows: importRows,
+    normalizeItems: normalizeItems,
+    getState: function () {
+      return { busy: state.busy, items: state.items.map(function (x) { return Object.assign({}, x); }), hasImage: !!state.dataUrl };
     }
   };
 
